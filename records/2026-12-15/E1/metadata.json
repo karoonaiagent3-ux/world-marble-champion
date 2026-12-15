@@ -1,0 +1,36 @@
+{
+  "episode_id": "WMC-20261215-E1",
+  "race_no": 1,
+  "race_tag": "WMC-R001",
+  "course_version": "34f9ba20acc756aa",
+  "seed": "1825117314297945302",
+  "duration_s": 53.0,
+  "podium": [
+    "USA",
+    "JPN",
+    "IDN"
+  ],
+  "podium_names": [
+    "United States",
+    "Japan",
+    "Indonesia"
+  ],
+  "youtube": {
+    "title": "30 Nations, 4 Stages, One Marble Champion | World Marble Champion #Shorts",
+    "description": "World Marble Champion \u2014 Race #001\n30 national marbles race through 4 stages: Wave Run \u2192 Peg Storm \u2192 Funnel Cascade \u2192 Bumper Field.\n\nThis is a computer simulation. Every marble has the same size, mass, friction and bounce; start positions and the race seed are drawn at random after the course is locked, and the race is run once.\n\nWhich nation are you backing next time? Tell us in the comments.\n\n#marblerace #marblerun #simulation #worldmarblechampion",
+    "tags": [
+      "marble race",
+      "simulation",
+      "world marble champion",
+      "marble run"
+    ],
+    "categoryId": "20",
+    "madeForKids": false,
+    "containsSyntheticMedia": false
+  },
+  "facebook": {
+    "title": "World Marble Champion \u2014 Race #001",
+    "description": "30 nations. 4 stages. One champion. \ud83c\udfc1\nWave Run \u2192 Peg Storm \u2192 Funnel Cascade \u2192 Bumper Field\n\nSimulated race: identical marbles, random start positions, one official run.\n#marblerace #simulation #worldmarblechampion"
+  },
+  "experiment": null
+}
