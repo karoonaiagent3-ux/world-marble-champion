@@ -1,0 +1,54 @@
+# World Marble Champion — daily production (cloud only; runs with your computer off)
+# Produces 3 episodes, runs QC, publishes the batch as a release of this PRIVATE repo by ~14:30 Bangkok.
+# Apps Script (Google) then emails the approval batch at 15:00 and handles publishing.
+name: wmc-daily
+on:
+  schedule:
+    - cron: "15 5 * * *"        # 12:15 Bangkok; GitHub may start scheduled runs late, so this leaves slack before 15:00
+  workflow_dispatch:
+    inputs:
+      date: {description: "Batch date YYYY-MM-DD (Bangkok)", required: false}
+  repository_dispatch:
+    types: [wmc-revise]
+concurrency: {group: wmc-daily, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45          # hard stop; free minutes are never exceeded silently
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Produce batch
+        if: github.event_name != 'repository_dispatch'
+        run: |
+          D="${{ github.event.inputs.date }}"; [ -z "$D" ] && D=$(TZ=Asia/Bangkok date +%F)
+          echo "D=$D" >> $GITHUB_ENV
+          python -m wmc.cli produce-day --date "$D" --out out --registry registry/courses.jsonl --preflight-runs 20
+      - name: Publish private batch as a release of this private repo (manifest last = complete)
+        if: github.event_name != 'repository_dispatch'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p rel && for e in out/$D/E*; do n=$(basename $e); for f in final.mp4 preview_720.mp4 cover.jpg metadata.json; do [ -f $e/$f ] && cp $e/$f rel/${n}__$f; done; done
+          gh release delete "batch-$D" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "batch-$D" rel/* --title "Batch $D (private, awaiting approval)" --notes "Internal render batch. Not public." --prerelease
+          gh release upload "batch-$D" out/$D/manifest.json
+      - name: Delete batch releases older than 21 days
+        if: github.event_name != 'repository_dispatch'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          cut=$(date -d '21 days ago' +%F)
+          gh release list --limit 100 --json tagName -q '.[].tagName' | grep '^batch-' | while read t; do [ "${t#batch-}" \< "$cut" ] && gh release delete "$t" --yes --cleanup-tag || true; done
+      - name: Commit originality registry and race records (no video files)
+        if: github.event_name != 'repository_dispatch'
+        run: |
+          mkdir -p records/$D && for e in out/$D/E*; do mkdir -p records/$D/$(basename $e); cp $e/{course.json,course_lock.json,draws.json,results.json,events.json,qc_report.json,metadata.json} records/$D/$(basename $e)/ 2>/dev/null || true; done
+          cp out/$D/manifest.json records/$D/
+          git config user.name wmc-bot && git config user.email wmc-bot@users.noreply.github.com
+          git add registry records && git commit -m "WMC batch $D" && git push
+      - name: Revision request (logged for the producer; copy-only changes are applied by Apps Script)
+        if: github.event_name == 'repository_dispatch'
+        run: echo '${{ toJson(github.event.client_payload) }}' | tee -a revisions.log
