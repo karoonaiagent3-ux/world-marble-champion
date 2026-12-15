@@ -489,6 +489,22 @@ function weeklyDecision_(arms) {
 }
 
 /* ---------- setup helpers ---------- */
+/** Read-only health check: GitHub release access, Facebook Page token, YouTube channel. Posts nothing. */
+function checkConnections() {
+  var c = cfg_(), out = [];
+  try { var r = gh_('/releases?per_page=1'); out.push('GitHub: HTTP ' + r.getResponseCode()); } catch (e) { out.push('GitHub: ' + e); }
+  try {
+    var f = UrlFetchApp.fetch('https://graph.facebook.com/' + c.FB_GRAPH_VERSION + '/' + c.FB_PAGE_ID + '?fields=id,name,tasks&access_token=' + encodeURIComponent(c.FB_PAGE_TOKEN || ''), {muteHttpExceptions: true});
+    var j = JSON.parse(f.getContentText());
+    out.push('Facebook: HTTP ' + f.getResponseCode() + ' ' + (j.name ? j.name + ' (' + j.id + ')' : JSON.stringify(j.error && {code: j.error.code, message: j.error.message})));
+    var d = UrlFetchApp.fetch('https://graph.facebook.com/' + c.FB_GRAPH_VERSION + '/debug_token?input_token=' + encodeURIComponent(c.FB_PAGE_TOKEN || '') + '&access_token=' + encodeURIComponent(c.FB_PAGE_TOKEN || ''), {muteHttpExceptions: true});
+    var dj = (JSON.parse(d.getContentText()).data) || {};
+    out.push('FB token: type=' + dj.type + ' expires=' + (dj.expires_at === 0 ? 'never' : dj.expires_at) + ' scopes=' + (dj.scopes || []).join(','));
+  } catch (e) { out.push('Facebook: ' + e); }
+  try { var ch = YouTube.Channels.list('snippet', {mine: true}); out.push('YouTube: ' + (ch.items || []).map(function (x) { return x.snippet.title + ' ' + (x.snippet.customUrl || ''); }).join('; ')); } catch (e) { out.push('YouTube: ' + e); }
+  Logger.log(out.join('\n'));
+  return out;
+}
 /** Run ONCE after pasting the code: fills safe defaults, creates the ledger sheet, installs triggers. */
 function setup() {
   var props = PropertiesService.getScriptProperties(), p = props.getProperties();
