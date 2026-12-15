@@ -325,26 +325,89 @@ function act_(st, a, c) {
   }
 }
 
-/* ---------- YouTube (official Data API v3 via Advanced Service "YouTube") ---------- */
+/* ---------- YouTube via our own OAuth token, so the BRAND channel (World Marble Champion) can be chosen.
+ * Apps Script's built-in authorization always acts as the personal channel of the script owner.
+ * One-time: Script properties YT_CLIENT_ID, YT_CLIENT_SECRET (Google Cloud OAuth "Web application" client whose
+ * redirect URI is https://script.google.com/macros/d/<SCRIPT_ID>/usercallback), then run ytAuthorize and open the URL. */
+var YT_SCOPES = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly';
+function ytRedirectUri_() { return 'https://script.google.com/macros/d/' + ScriptApp.getScriptId() + '/usercallback'; }
+function ytAuthorize() {
+  var c = cfg_();
+  var state = ScriptApp.newStateToken().withMethod('ytAuthCallback').withTimeout(3600).createToken();
+  var url = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(c.YT_CLIENT_ID) +
+    '&redirect_uri=' + encodeURIComponent(ytRedirectUri_()) + '&response_type=code&access_type=offline&prompt=' +
+    encodeURIComponent('select_account consent') + '&include_granted_scopes=true&scope=' + encodeURIComponent(YT_SCOPES) + '&state=' + state;
+  Logger.log('Open this URL, choose the World Marble Champion channel, and allow:\n' + url);
+  return url;
+}
+function ytAuthCallback(e) {
+  var c = cfg_();
+  var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {method: 'post', muteHttpExceptions: true, payload: {
+    code: e.parameter.code, client_id: c.YT_CLIENT_ID, client_secret: c.YT_CLIENT_SECRET, redirect_uri: ytRedirectUri_(), grant_type: 'authorization_code'}});
+  var j = JSON.parse(r.getContentText());
+  if (!j.refresh_token) return HtmlService.createHtmlOutput('Authorization failed: ' + esc_(r.getContentText().slice(0, 300)));
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty('YT_REFRESH_TOKEN', j.refresh_token);
+  CacheService.getScriptCache().put('yt_at', j.access_token, 3000);
+  var ch = yt_('get', 'channels', {part: 'snippet', mine: true});
+  var name = (ch.items || []).map(function (x) { return x.snippet.title; }).join(', ');
+  ledger_(['SETUP', 'YT_AUTH', name]);
+  return HtmlService.createHtmlOutput('<p style="font:16px sans-serif">YouTube connected to channel: <b>' + esc_(name) + '</b>. You can close this tab.</p>');
+}
+function ytAccessToken_() {
+  var cache = CacheService.getScriptCache(), at = cache.get('yt_at');
+  if (at) return at;
+  var c = cfg_();
+  if (!c.YT_REFRESH_TOKEN) throw new Error('YouTube not authorized: run ytAuthorize');
+  var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {method: 'post', muteHttpExceptions: true, payload: {
+    refresh_token: c.YT_REFRESH_TOKEN, client_id: c.YT_CLIENT_ID, client_secret: c.YT_CLIENT_SECRET, grant_type: 'refresh_token'}});
+  var j = JSON.parse(r.getContentText());
+  if (!j.access_token) throw new Error('YouTube token refresh failed: ' + r.getContentText().slice(0, 200));
+  cache.put('yt_at', j.access_token, Math.max(60, (j.expires_in || 3600) - 300));
+  return j.access_token;
+}
+function qs_(o) { return Object.keys(o).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }
+function yt_(method, path, params, body, base) {
+  var r = UrlFetchApp.fetch((base || 'https://www.googleapis.com/youtube/v3/') + path + '?' + qs_(params || {}), {method: method,
+    headers: {Authorization: 'Bearer ' + ytAccessToken_()}, contentType: body ? 'application/json' : undefined,
+    payload: body ? JSON.stringify(body) : undefined, muteHttpExceptions: true});
+  var j = JSON.parse(r.getContentText() || '{}');
+  if (r.getResponseCode() >= 300) throw new Error('YouTube ' + path + ' HTTP ' + r.getResponseCode() + ': ' + JSON.stringify(j.error || j).slice(0, 300));
+  return j;
+}
+function ytInsert_(resource, blob) {
+  var boundary = 'wmc' + Utilities.getUuid().replace(/-/g, '');
+  var head = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(resource) +
+             '\r\n--' + boundary + '\r\nContent-Type: video/mp4\r\n\r\n';
+  var bytes = Utilities.newBlob(head).getBytes().concat(blob.getBytes()).concat(Utilities.newBlob('\r\n--' + boundary + '--').getBytes());
+  var r = UrlFetchApp.fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status', {method: 'post',
+    contentType: 'multipart/related; boundary=' + boundary, payload: bytes, headers: {Authorization: 'Bearer ' + ytAccessToken_()}, muteHttpExceptions: true});
+  var j = JSON.parse(r.getContentText() || '{}');
+  if (r.getResponseCode() >= 300) throw new Error('YouTube upload HTTP ' + r.getResponseCode() + ': ' + JSON.stringify(j.error || j).slice(0, 300));
+  return j;
+}
+function yta_(params) { return yt_('get', 'reports', params, null, 'https://youtubeanalytics.googleapis.com/v2/'); }
+
+/* ---------- YouTube (official Data API v3) ---------- */
 function ytSchedule_(blob, meta, ep, c) {
   if (c.DRY_RUN) return {id: 'dry-yt-' + meta.episode_id, mode: 'native'};
-  var res = YouTube.Videos.insert({
+  var res = ytInsert_({
     snippet: {title: meta.youtube.title, description: meta.youtube.description + '\n\n' + (meta.race_tag || meta.episode_id), tags: meta.youtube.tags, categoryId: meta.youtube.categoryId},
     status: {privacyStatus: 'private', publishAt: new Date(ep.slotMs).toISOString(), selfDeclaredMadeForKids: false, containsSyntheticMedia: false}
-  }, 'snippet,status', blob);
+  }, blob);
   return {id: res.id, mode: 'native'};
 }
 function ytFind_(episodeId, c) {
   if (c.DRY_RUN) return null;
-  var ch = YouTube.Channels.list('contentDetails', {mine: true}).items[0];
+  var ch = yt_('get', 'channels', {part: 'contentDetails', mine: true}).items[0];
   var up = ch.contentDetails.relatedPlaylists.uploads;
-  var items = YouTube.PlaylistItems.list('snippet', {playlistId: up, maxResults: 25}).items || [];
+  var items = yt_('get', 'playlistItems', {part: 'snippet', playlistId: up, maxResults: 25}).items || [];
   for (var i = 0; i < items.length; i++) if ((items[i].snippet.description || '').indexOf(episodeId) >= 0) return items[i].snippet.resourceId.videoId;
   return null;
 }
 function ytVerify_(id, c) {
   if (c.DRY_RUN) return {public: true, url: 'https://youtube.com/shorts/' + id, publicAt: new Date().toISOString()};
-  var v = YouTube.Videos.list('status,snippet', {id: id}).items[0];
+  var v = (yt_('get', 'videos', {part: 'status,snippet', id: id}).items || [])[0];
   if (!v) return {public: false, detail: 'video not found'};
   return v.status.privacyStatus === 'public' ? {public: true, url: 'https://youtube.com/shorts/' + id, publicAt: v.snippet.publishedAt}
                                              : {public: false, detail: 'status ' + v.status.privacyStatus + ' / ' + v.status.uploadStatus};
@@ -454,9 +517,9 @@ function cleanupJob_() {
 }
 function ytMetrics_(videoId, date) {
   try {
-    var r = YouTubeAnalytics.Reports.query({ids: 'channel==MINE', startDate: date, endDate: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
+    var r = yta_({ids: 'channel==MINE', startDate: date, endDate: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
       metrics: 'views,averageViewDuration,averageViewPercentage,likes,comments,shares,subscribersGained', filters: 'video==' + videoId});
-    var ret = YouTubeAnalytics.Reports.query({ids: 'channel==MINE', startDate: date, endDate: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
+    var ret = yta_({ids: 'channel==MINE', startDate: date, endDate: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
       metrics: 'audienceWatchRatio', dimensions: 'elapsedVideoTimeRatio', filters: 'video==' + videoId});
     return {totals: r.rows ? r.rows[0] : 'no data yet', columns: r.columnHeaders.map(function (h) { return h.name; }), retention: ret.rows || 'no data yet'};
   } catch (e) { return 'unavailable: ' + e; }
@@ -508,7 +571,7 @@ function checkConnections() {
     var dj = (JSON.parse(d.getContentText()).data) || {};
     out.push('FB token: type=' + dj.type + ' expires=' + (dj.expires_at === 0 ? 'never' : dj.expires_at) + ' scopes=' + (dj.scopes || []).join(','));
   } catch (e) { out.push('Facebook: ' + e); }
-  try { var ch = YouTube.Channels.list('snippet', {mine: true}); out.push('YouTube: ' + (ch.items || []).map(function (x) { return x.snippet.title + ' ' + (x.snippet.customUrl || ''); }).join('; ')); } catch (e) { out.push('YouTube: ' + e); }
+  try { var ch = yt_('get', 'channels', {part: 'snippet', mine: true}); out.push('YouTube: ' + (ch.items || []).map(function (x) { return x.snippet.title + ' ' + (x.snippet.customUrl || ''); }).join('; ')); } catch (e) { out.push('YouTube: ' + e); }
   Logger.log(out.join('\n'));
   return out;
 }
