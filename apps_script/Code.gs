@@ -149,6 +149,14 @@ function planActions_(state, nowMs) {
   });
   var last = Math.max.apply(null, Object.keys(state.episodes).map(function (k) { return state.episodes[k].slotMs; }));
   if (!state.summarySent && nowMs >= last + 12 * 60000) acts.push({type: 'SUMMARY'});
+  // Free storage: once every slot is final (published+verified, skipped, or out of verify retries), delete the
+  // day's video release. Race logs, seeds, course locks and the ledger stay, so a race can be re-rendered.
+  var done = Object.keys(state.episodes).every(function (k) {
+    var e = state.episodes[k];
+    if (e.status !== 'APPROVED') return nowMs >= e.slotMs;
+    return ['youtube', 'facebook'].every(function (p) { return e[p].verified || e[p].verifyTries >= 6 || (e[p].error && !e[p].mediaId); });
+  });
+  if (state.summarySent && !state.mediaPurged && done) acts.push({type: 'PURGE_MEDIA'});
   return acts;
 }
 
@@ -320,6 +328,8 @@ function act_(st, a, c) {
     var d3 = ep[a.platform]; d3.verifyTries++;
     if (v.public) { d3.verified = true; d3.url = v.url; d3.publicAt = v.publicAt; ledger_([st.batchId, 'PUBLIC', a.ep, a.platform, v.url, v.publicAt]); }
     else d3.error = v.detail;
+  } else if (a.type === 'PURGE_MEDIA') {
+    purgeBatchMedia_(st); st.mediaPurged = true;
   } else if (a.type === 'SUMMARY') {
     sendSummary_(st, c); st.summarySent = true;
   }
@@ -502,6 +512,18 @@ function analyticsJob() {
     PropertiesService.getScriptProperties().setProperty(k, JSON.stringify(st));
   });
   cleanupJob_();
+}
+/** Delete the day's private video release (and its tag) from GitHub after publishing. */
+function purgeBatchMedia_(st) {
+  var r = gh_('/releases/tags/batch-' + st.date);
+  if (r.getResponseCode() === 200) {
+    var rel = JSON.parse(r.getContentText());
+    var d = gh_('/releases/' + rel.id, {method: 'delete'});
+    gh_('/git/refs/tags/batch-' + st.date, {method: 'delete'});
+    ledger_([st.batchId, 'MEDIA_PURGED', 'release batch-' + st.date + ' HTTP ' + d.getResponseCode()]);
+  } else ledger_([st.batchId, 'MEDIA_PURGED', 'release already gone']);
+  // approval mail carries 720p previews: move it to Trash now that the day is final (Gmail empties Trash after 30 days)
+  try { GmailApp.getThreadById(st.threadId).moveToTrash(); } catch (e) {}
 }
 /** Storage hygiene so the free 15 GB Google quota never fills: sent
  *  approval mails > 30 days (both go to Trash), batch state > 9 days (after the 7-day analytics). */

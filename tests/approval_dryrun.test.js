@@ -89,6 +89,7 @@ function wirePlatforms(opts) {
   ctx.ledger_ = row => calls.push(['ledger', row]);
   ctx.saveState_ = () => {};
   ctx.dayFolder_ = () => ({});
+  ctx.purgeBatchMedia_ = (st) => { ctx.__purged = (ctx.__purged || 0) + 1; };
   ctx.fileIn_ = (f, p) => ({getBlob: () => ({getDataAsString: () => JSON.stringify({episode_id: p.split('/')[0], youtube: {}, facebook: {}})})});
   ctx.ytSchedule_ = (b, m, ep) => { calls.push(['yt.insert', ep.slotMs]); if (opts.ytFail) throw new Error('YouTube 403 quotaExceeded'); return {id: 'yt' + calls.length, mode: 'native'}; };
   ctx.fbUpload_ = (b, m, ep) => { calls.push(['fb.upload', ep.slotMs]); if (opts.fbFail) throw new Error('Facebook 400: (#100) invalid video'); return {id: 'fb' + calls.length, mode: 'native', finished: true}; };
