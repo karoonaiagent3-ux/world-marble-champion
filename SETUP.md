@@ -31,6 +31,13 @@ Then run `setup` once: it fills APPROVER_EMAIL, PREP_MINUTES=60, DRY_RUN=true, F
 `WMC Ledger` sheet and installs the triggers. Google asks for permission once (Gmail, Sheets, YouTube, external requests).
 When asked which YouTube account, pick the **World Marble Champion** channel.
 
+## 3b. YouTube channel (brand account)
+Apps Script's own authorization always uses the owner's personal channel, so YouTube uses a separate OAuth client:
+Google Cloud project `wmc-youtube-517809` (YouTube Data API v3 + YouTube Analytics API enabled, consent screen
+"WMC Publisher", External, In production, unverified) → Web client "WMC Apps Script" with redirect URI
+`https://script.google.com/macros/d/<SCRIPT_ID>/usercallback`. Script properties `YT_CLIENT_ID`, `YT_CLIENT_SECRET`;
+run `ytAuthorize`, open the logged URL, pick the **World Marble Champion** channel. `checkConnections` must show it.
+
 ## 4. Facebook Page token (Meta app "WMC Publisher", Development mode)
 Graph API Explorer → app WMC Publisher → User token with `pages_show_list`, `pages_read_engagement`,
 `pages_manage_posts`, `read_insights` → Access Token Tool → extend to long-lived → `GET /me/accounts` → copy the Page
