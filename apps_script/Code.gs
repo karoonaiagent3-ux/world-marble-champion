@@ -597,6 +597,21 @@ function checkConnections() {
   Logger.log(out.join('\n'));
   return out;
 }
+/** One-off (owner-requested 2026-12-15): publish today's approved batch at 17:00 / 17:15 / 17:44 Bangkok and go live. */
+function goLiveToday() {
+  var times = ['17:00', '17:15', '17:44'], date = todayBkk_(), props = PropertiesService.getScriptProperties();
+  var key = Object.keys(props.getProperties()).filter(function (k) { return k.indexOf('STATE_B' + date.replace(/-/g, '')) === 0; })[0];
+  var st = JSON.parse(props.getProperty(key)), now = Date.now();
+  Object.keys(st.episodes).sort().forEach(function (k, i) {
+    var e = st.episodes[k];
+    e.slotMs = Date.parse(date + 'T' + times[i] + ':00+07:00'); e.slotBkk = times[i]; e.cutoffMs = Math.min(e.cutoffMs, now);
+  });
+  st.log.push(new Date().toISOString() + ' slots moved to ' + times.join('/') + ' by owner request; DRY_RUN=false');
+  props.setProperty(key, JSON.stringify(st));
+  props.setProperty('DRY_RUN', 'false');
+  ledger_([st.batchId, 'GO_LIVE', 'slots ' + times.join(' / ') + ' Bangkok', 'DRY_RUN=false']);
+  Logger.log(JSON.stringify(Object.keys(st.episodes).map(function (k) { return [k, st.episodes[k].status, st.episodes[k].slotBkk]; })));
+}
 /** Run ONCE after pasting the code: fills safe defaults, creates the ledger sheet, installs triggers. */
 function setup() {
   var props = PropertiesService.getScriptProperties(), p = props.getProperties();
