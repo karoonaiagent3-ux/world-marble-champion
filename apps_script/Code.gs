@@ -494,9 +494,10 @@ function checkConnections() {
   var c = cfg_(), out = [];
   try { var r = gh_('/releases?per_page=1'); out.push('GitHub: HTTP ' + r.getResponseCode()); } catch (e) { out.push('GitHub: ' + e); }
   try {
-    var f = UrlFetchApp.fetch('https://graph.facebook.com/' + c.FB_GRAPH_VERSION + '/' + c.FB_PAGE_ID + '?fields=id,name,tasks&access_token=' + encodeURIComponent(c.FB_PAGE_TOKEN || ''), {muteHttpExceptions: true});
+    var f = UrlFetchApp.fetch('https://graph.facebook.com/' + c.FB_GRAPH_VERSION + '/me?fields=id,name&access_token=' + encodeURIComponent(c.FB_PAGE_TOKEN || ''), {muteHttpExceptions: true});
     var j = JSON.parse(f.getContentText());
     out.push('Facebook: HTTP ' + f.getResponseCode() + ' ' + (j.name ? j.name + ' (' + j.id + ')' : JSON.stringify(j.error && {code: j.error.code, message: j.error.message})));
+    if (j.id && j.id !== c.FB_PAGE_ID) { PropertiesService.getScriptProperties().setProperty('FB_PAGE_ID', j.id); out.push('FB_PAGE_ID corrected to ' + j.id); }
     var d = UrlFetchApp.fetch('https://graph.facebook.com/' + c.FB_GRAPH_VERSION + '/debug_token?input_token=' + encodeURIComponent(c.FB_PAGE_TOKEN || '') + '&access_token=' + encodeURIComponent(c.FB_PAGE_TOKEN || ''), {muteHttpExceptions: true});
     var dj = (JSON.parse(d.getContentText()).data) || {};
     out.push('FB token: type=' + dj.type + ' expires=' + (dj.expires_at === 0 ? 'never' : dj.expires_at) + ' scopes=' + (dj.scopes || []).join(','));
