@@ -66,15 +66,18 @@ function authPassed_(authResults, approver) {
 
 /** Parse commands from fresh text. Returns [{cmd, batch|episode, revision, notes}] */
 function parseCommands_(text) {
+  // English or Thai. Batch id / revision may be omitted: the reply is bound to its batch thread,
+  // and an omitted revision means the revision shown in that email.
   var cmds = [];
+  var EP = '((?:WMC-\\d{8}-)?E\\d)', REV = '(?:\\s+R?(\\d+))?';
   var lines = String(text || '').split('\n');
   for (var i = 0; i < lines.length; i++) {
-    var l = lines[i].trim();
+    var l = lines[i].trim().replace(/[.!。]+$/, '').trim();
     var m;
-    if ((m = /^APPROVE\s+ALL\s+(B\d{8})\s*$/i.exec(l))) cmds.push({cmd: 'APPROVE_ALL', batch: m[1].toUpperCase()});
-    else if ((m = /^APPROVE\s+(WMC-\d{8}-E\d)\s+R?(\d+)\s*$/i.exec(l))) cmds.push({cmd: 'APPROVE', episode: m[1].toUpperCase(), revision: +m[2]});
-    else if ((m = /^REJECT\s+(WMC-\d{8}-E\d)\s+R?(\d+)\s*$/i.exec(l))) cmds.push({cmd: 'REJECT', episode: m[1].toUpperCase(), revision: +m[2]});
-    else if ((m = /^REVISE\s+(WMC-\d{8}-E\d)\s+R?(\d+)\s+(.+)$/i.exec(l))) cmds.push({cmd: 'REVISE', episode: m[1].toUpperCase(), revision: +m[2], notes: m[3].trim()});
+    if ((m = new RegExp('^(?:APPROVE\\s+ALL|อนุมัติทั้งหมด)(?:\\s+(B\\d{8}))?$', 'i').exec(l))) cmds.push({cmd: 'APPROVE_ALL', batch: m[1] ? m[1].toUpperCase() : null});
+    else if ((m = new RegExp('^(?:REJECT|ไม่อนุมัติ|ปฏิเสธ)\\s*' + EP + REV + '$', 'i').exec(l))) cmds.push({cmd: 'REJECT', episode: m[1].toUpperCase(), revision: m[2] ? +m[2] : null});
+    else if ((m = new RegExp('^(?:APPROVE|อนุมัติ)\\s*' + EP + REV + '$', 'i').exec(l))) cmds.push({cmd: 'APPROVE', episode: m[1].toUpperCase(), revision: m[2] ? +m[2] : null});
+    else if ((m = new RegExp('^(?:REVISE|แก้ไข|แก้)\\s*' + EP + REV + '\\s+(.+)$', 'i').exec(l))) cmds.push({cmd: 'REVISE', episode: m[1].toUpperCase(), revision: m[2] ? +m[2] : null, notes: m[3].trim()});
   }
   return cmds;
 }
@@ -98,12 +101,14 @@ function applyReply_(state, msg, approver, nowMs) {
   cmds.forEach(function (c) {
     var targets = [];
     if (c.cmd === 'APPROVE_ALL') {
-      if (c.batch !== state.batchId) { log.push('invalid: APPROVE ALL for other batch ' + c.batch); return; }
+      if (c.batch && c.batch !== state.batchId) { log.push('invalid: APPROVE ALL for other batch ' + c.batch); return; }
       targets = Object.keys(state.episodes).filter(function (k) { return state.episodes[k].status === 'PENDING'; });
       if (!targets.length) { log.push('APPROVE ALL: nothing pending'); }
     } else {
+      if (/^E\d$/.test(c.episode)) c.episode = Object.keys(state.episodes).filter(function (k) { return k.slice(-3) === '-' + c.episode; })[0] || c.episode;
       var ep = state.episodes[c.episode];
       if (!ep) { log.push('invalid: unknown episode ' + c.episode); return; }
+      if (c.revision === null) c.revision = ep.revision;
       if (ep.revision !== c.revision) { log.push('invalid: ' + c.episode + ' revision R' + c.revision + ' is not the reviewed R' + ep.revision); return; }
       targets = [c.episode];
     }
@@ -239,6 +244,7 @@ function dailyBatchJob() {
     '<p>Full-length private previews (720p) and cover frames are attached. Each approval covers the exact video, copy, both platforms (YouTube Short + Facebook Reel) and the slot shown.</p>' +
     '<table border=1 cellpadding=6 style="border-collapse:collapse"><tr><th>Episode</th><th>Rev</th><th>Length</th><th>Slot</th><th>Approval deadline</th><th>Proposed copy</th></tr>' + rows.join('') + '</table>' +
     '<p>Reply in this thread with one command per line (copy-ready):</p><pre>' + cmds.join('\n') + '</pre>' +
+    '<p>ตอบเป็นภาษาไทยได้: <b>อนุมัติทั้งหมด</b> · <b>อนุมัติ E1</b> · <b>ไม่อนุมัติ E2</b> · <b>แก้ E3 &lt;สิ่งที่ต้องการแก้&gt;</b></p>' +
     '<p>Missing, late or invalid replies mean the slot is skipped and reported. Quoted text, forwards and automatic replies are ignored.</p>';
   var subject = '[WMC] Approval needed: ' + manifest.batch_id + ' (' + date + ')';
   var draft = GmailApp.createDraft(c.APPROVER_EMAIL, subject, htmlToText_(html), {htmlBody: html, attachments: atts, name: 'World Marble Champion'});
