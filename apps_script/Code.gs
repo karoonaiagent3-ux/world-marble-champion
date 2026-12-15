@@ -263,7 +263,7 @@ function tick() {
       var headers = {'Auto-Submitted': m.getHeader('Auto-Submitted'), 'Precedence': m.getHeader('Precedence'),
                      'X-Autoreply': m.getHeader('X-Autoreply'), 'X-Autorespond': m.getHeader('X-Autorespond'),
                      'Authentication-Results': m.getHeader('Authentication-Results')};
-      if (senderAddress_(m.getFrom()) === senderAddress_(Session.getEffectiveUser().getEmail())) { st.processed.push(m.getId()); return; }
+      if (/^\s*"?World Marble Champion"?\s*</.test(m.getFrom()) && senderAddress_(m.getFrom()) !== senderAddress_(c.APPROVER_EMAIL)) { st.processed.push(m.getId()); return; }   // our own messages in the thread (no userinfo scope needed)
       var r = applyReply_(st, {id: m.getId(), from: m.getFrom(), subject: m.getSubject(), headers: headers, body: m.getPlainBody(),
                                date: m.getDate().getTime(), threadId: thread.getId()}, c.APPROVER_EMAIL, m.getDate().getTime());
       r.log.forEach(function (l) { st.log.push(new Date().toISOString() + ' ' + l); ledger_([st.batchId, 'REPLY', m.getId(), l]); });
