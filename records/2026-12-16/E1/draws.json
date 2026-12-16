@@ -1,0 +1,41 @@
+[
+  {
+    "attempt": 0,
+    "seed": "1482398273644728853",
+    "drawn_at": "2026-12-16T05:54:55.378540Z",
+    "course_version": "b6906105a5831589",
+    "slot_assignment": [
+      "ITA",
+      "UKR",
+      "GAB",
+      "THA",
+      "FIN",
+      "ROU",
+      "MLI",
+      "ARG",
+      "USA",
+      "CIV",
+      "ARM",
+      "SWE",
+      "GRC",
+      "JPN",
+      "SLE",
+      "COL",
+      "VNM",
+      "NLD",
+      "IND",
+      "JAM",
+      "EST",
+      "PER",
+      "HUN",
+      "ISL",
+      "AUT",
+      "DNK",
+      "CHN",
+      "BGR",
+      "DEU",
+      "CZE"
+    ],
+    "status": "OFFICIAL"
+  }
+]

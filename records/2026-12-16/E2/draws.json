@@ -1,0 +1,41 @@
+[
+  {
+    "attempt": 0,
+    "seed": "3665302869115196984",
+    "drawn_at": "2026-12-16T05:57:38.992331Z",
+    "course_version": "d7ce2eed75ce1885",
+    "slot_assignment": [
+      "GAB",
+      "USA",
+      "THA",
+      "GHA",
+      "AUT",
+      "IDN",
+      "LVA",
+      "SWE",
+      "EST",
+      "DNK",
+      "MLI",
+      "GBR",
+      "CZE",
+      "UKR",
+      "JPN",
+      "CHE",
+      "ROU",
+      "BGD",
+      "JAM",
+      "ITA",
+      "VNM",
+      "TUR",
+      "CHL",
+      "PER",
+      "POL",
+      "NOR",
+      "NLD",
+      "SLE",
+      "IRL",
+      "ARM"
+    ],
+    "status": "OFFICIAL"
+  }
+]

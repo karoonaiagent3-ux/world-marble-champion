@@ -1,0 +1,41 @@
+[
+  {
+    "attempt": 0,
+    "seed": "2427867437986167481",
+    "drawn_at": "2026-12-16T06:00:41.609392Z",
+    "course_version": "471da70d30ce8c77",
+    "slot_assignment": [
+      "IND",
+      "IDN",
+      "GRC",
+      "ROU",
+      "GHA",
+      "FIN",
+      "UKR",
+      "EST",
+      "GAB",
+      "DEU",
+      "NLD",
+      "BGD",
+      "NGA",
+      "DNK",
+      "JPN",
+      "TUR",
+      "ARG",
+      "THA",
+      "GIN",
+      "GBR",
+      "HUN",
+      "ESP",
+      "LUX",
+      "ZAF",
+      "BRA",
+      "CHN",
+      "JAM",
+      "LTU",
+      "ARM",
+      "PER"
+    ],
+    "status": "OFFICIAL"
+  }
+]
