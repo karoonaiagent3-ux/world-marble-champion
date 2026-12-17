@@ -21,7 +21,7 @@ SUB = int(round(1 / (DT * FPS)))      # physics steps per recorded frame (8)
 MARBLE = dict(mass=1.0, friction=0.3, elasticity=0.42)
 VIBRATE_AFTER, VIBRATE_IMPULSE = 2.5, 260.0   # uniform anti-jam rule (same for every marble)
 MAT_CODE = {"none": 0, "rail": 1, "bank": 2, "wave": 3, "peg": 4, "bump": 4, "bumper": 5, "spinner": 6, "shutter": 7,
-            "divider": 1, "chute": 1, "wall": 8, "drum": 6}
+            "divider": 1, "chute": 1, "deflector": 1, "step": 1, "post": 4, "wall": 8, "drum": 6}
 CT_MARBLE, CT_STATIC = 1, 2
 
 

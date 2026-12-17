@@ -14,13 +14,19 @@ WALL_L, WALL_R = 40.0, 1040.0
 RAIL = 18.0              # rail thickness
 
 MODULES = ["switchback", "banked_spiral", "peg_storm", "spinner_gauntlet",
-           "funnel_cascade", "shutter_gates", "split_merge", "wave_run", "bumper_field"]
+           "funnel_cascade", "shutter_gates", "split_merge", "wave_run", "bumper_field",
+           "chevron_field", "windmill_row", "staircase", "ring_maze", "lane_race", "giant_wheel"]
+
+# stages built from long alternating ramps look alike; the slate limits how many share one episode
+RAMP_FAMILY = {"switchback", "banked_spiral", "spinner_gauntlet", "shutter_gates", "wave_run", "staircase"}
 
 TITLES = {
     "switchback": "SWITCHBACK DROP", "banked_spiral": "BANKED SPIRAL",
     "peg_storm": "PEG STORM", "spinner_gauntlet": "SPINNER GAUNTLET",
     "funnel_cascade": "FUNNEL CASCADE", "shutter_gates": "SHUTTER GATES",
     "split_merge": "SPLIT & MERGE", "wave_run": "WAVE RUN", "bumper_field": "BUMPER FIELD",
+    "chevron_field": "CHEVRON FIELD", "windmill_row": "WINDMILL ROW", "staircase": "STAIRCASE",
+    "ring_maze": "RING MAZE", "lane_race": "LANE RACE", "giant_wheel": "GIANT WHEEL",
 }
 
 THEMES = {
@@ -306,10 +312,183 @@ def m_bumper_field(c, rng, st, y, ex, k):
     return y + 320, out, dict(rows=rows, br=round(br), out=round(out))
 
 
+def _exit_funnel(c, rng, st, y, h=260):
+    out = rng.uniform(320, 760)
+    c.seg((WALL_L, y), (out - 2.2 * R, y + h), st)
+    c.seg((WALL_R, y), (out + 2.2 * R, y + h), st)
+    return y + h + 70, out
+
+
+def _chevron_rows(c, st, y, rows, half, rise, sx, sy, jitter_rng=None):
+    """Staggered ^-shaped deflectors. Ends stay >= 140 px from the walls (clear gap well over one
+    marble after rail and wall thickness), so marbles cannot wedge between a chevron and a wall."""
+    for r_ in range(rows):
+        off = sx / 2 if r_ % 2 else 0
+        x = WALL_L + 140 + half + off
+        while x + half < WALL_R - 140:
+            xx = x + (jitter_rng.uniform(-10, 10) if jitter_rng else 0)
+            c.seg((xx - half, y + rise), (xx, y), st, mat="deflector")
+            c.seg((xx, y), (xx + half, y + rise), st, mat="deflector")
+            x += sx
+        y += sy
+    return y
+
+
+def m_chevron_field(c, rng, st, y, ex, k):
+    rows = max(4, round(rng.randint(5, 7) * k))
+    half = rng.uniform(55, 72)
+    rise = rng.uniform(32, 46)
+    sx = rng.uniform(235, 280)
+    sy = rng.uniform(150, 180)
+    y = _chevron_rows(c, st, y + 120, rows, half, rise, sx, sy, rng)
+    y, out = _exit_funnel(c, rng, st, y)
+    return y, out, dict(rows=rows, half=round(half), rise=round(rise), sx=round(sx), sy=round(sy), out=round(out))
+
+
+def m_windmill_row(c, rng, st, y, ex, k):
+    rows = max(2, round(rng.randint(2, 3) * k))
+    y += 80
+    specs = []
+    span = WALL_R - WALL_L
+    for r_ in range(rows):
+        cols = rng.choice([2, 3])
+        pitch = 300.0 if cols == 3 else 460.0
+        arm = rng.uniform(92, 104) if cols == 3 else rng.uniform(120, 140)    # tips stay >= 80 px clear of walls
+        arms = rng.choice([2, 3, 4])
+        sign = rng.choice([-1, 1])
+        cy = y + arm + 20
+        xs = [WORLD_W / 2 + (j - (cols - 1) / 2) * pitch for j in range(cols)]
+        for j, x in enumerate(xs):
+            w = sign * (-1) ** j * rng.uniform(1.3, 2.4)
+            c.spinners.append(dict(c=[round(x, 1), round(cy, 1)], arm=round(arm, 1), arms=arms, w=round(w, 3),
+                                   phase=round(rng.uniform(0, math.pi), 3), stage=st))
+        # posts between this row and the next nudge the pack sideways
+        py = cy + arm + 70
+        for x in [(a + b) / 2 for a, b in zip(xs, xs[1:])]:
+            if True:
+                c.pegs.append(dict(c=[round(x, 1), round(py, 1)], r=15, mat="post", e=0.7, stage=st))
+        specs.append((cols, arms, round(arm)))
+        y = py + 80
+    y, out = _exit_funnel(c, rng, st, y)
+    return y, out, dict(rows=rows, spinners=specs, out=round(out))
+
+
+def m_staircase(c, rng, st, y, ex, k):
+    flights = max(2, round(rng.randint(2, 3) * k))
+    tread = rng.uniform(170, 215)
+    drop = rng.uniform(58, 80)
+    slope = math.tan(math.radians(rng.uniform(5, 9)))
+    go_right = ex < WORLD_W / 2
+    y += 60
+    steps_total = 0
+    for f in range(flights):
+        x = WALL_L if go_right else WALL_R
+        d = 1 if go_right else -1
+        while True:
+            x1 = x + d * tread
+            if (go_right and x1 > WALL_R - 78) or (not go_right and x1 < WALL_L + 78):
+                break
+            c.seg((x, y), (x1, y + tread * slope), st, mat="step")
+            steps_total += 1
+            x = x1 + d * 12
+            y += drop + tread * slope
+        y += 150
+        go_right = not go_right
+        ex = WALL_R - 40 if not go_right else WALL_L + 40
+    return y + 40, ex, dict(flights=flights, tread=round(tread), drop=round(drop), slope=round(slope, 3), steps=steps_total)
+
+
+def m_ring_maze(c, rng, st, y, ex, k):
+    n = max(2, round(rng.randint(2, 3) * k))
+    y += 80
+    specs = []
+    for i in range(n):
+        rr = rng.uniform(165, 215)
+        cx = rng.uniform(WALL_L + rr + 115, WALL_R - rr - 115)
+        m = max(9, int(2 * math.pi * rr / 108))
+        ph = rng.uniform(0, 2 * math.pi)
+        cy = y + rr + 20
+        for j in range(m):
+            a = ph + 2 * math.pi * j / m
+            c.pegs.append(dict(c=[round(cx + rr * math.cos(a), 1), round(cy + rr * math.sin(a), 1)], r=12, mat="post", e=0.66, stage=st))
+        c.pegs.append(dict(c=[round(cx, 1), round(cy, 1)], r=34, mat="bumper", e=0.85, stage=st))
+        # wall kickers below the ring steer the pack back toward the middle
+        ky = cy + rr + 30
+        c.seg((WALL_L, ky), (WALL_L + 120, ky + 50), st, mat="deflector")
+        c.seg((WALL_R, ky), (WALL_R - 120, ky + 50), st, mat="deflector")
+        specs.append((round(cx), round(rr), m))
+        y = cy + rr + 160
+    y, out = _exit_funnel(c, rng, st, y)
+    return y, out, dict(n=n, rings=specs, out=round(out))
+
+
+def m_lane_race(c, rng, st, y, ex, k):
+    lanes = rng.choice([3, 4])
+    w = (WALL_R - WALL_L) / lanes
+    lane_h = 880 * k
+    y += 60
+    kinds = ["ledges", "posts", "bumpers", "ledges", "posts"]
+    rng.shuffle(kinds)
+    kinds = kinds[:lanes]
+    if len(set(kinds)) == 1:
+        kinds[-1] = "bumpers"
+    for j in range(1, lanes):
+        dx = WALL_L + j * w
+        c.seg((dx - 30, y + 40), (dx, y), st, mat="deflector")
+        c.seg((dx, y), (dx + 30, y + 40), st, mat="deflector")
+        c.seg((dx, y), (dx, y + lane_h), st, mat="divider")
+    for j, kind in enumerate(kinds):
+        lo, hi = WALL_L + j * w, WALL_L + (j + 1) * w
+        mid = (lo + hi) / 2
+        yy = y + 90
+        if kind == "ledges":
+            L, side = w * 0.55, rng.choice([-1, 1])
+            while yy < y + lane_h - 120:
+                x0 = lo if side < 0 else hi
+                c.seg((x0, yy), (x0 - side * L, yy + L * 0.36), st)
+                yy += 150
+                side = -side
+        elif kind == "posts":
+            while yy < y + lane_h - 80:
+                c.pegs.append(dict(c=[round(mid + rng.uniform(-0.15, 0.15) * w, 1), round(yy, 1)], r=11, mat="post", e=0.66, stage=st))
+                yy += 95
+        else:
+            while yy < y + lane_h - 100:
+                c.pegs.append(dict(c=[round(mid + rng.uniform(-0.1, 0.1) * w, 1), round(yy, 1)], r=26, mat="bumper", e=0.85, stage=st))
+                yy += 190
+    y, out = _exit_funnel(c, rng, st, y + lane_h, h=240)
+    return y, out, dict(lanes=lanes, kinds=kinds, lane_h=round(lane_h), out=round(out))
+
+
+def m_giant_wheel(c, rng, st, y, ex, k):
+    n = max(1, min(2, round(rng.choice([1, 2]) * k)))
+    y += 40
+    specs = []
+    for i in range(n):
+        cx = rng.uniform(470, 610)
+        arm = min(rng.uniform(220, 270), cx - WALL_L - 185, WALL_R - cx - 185)
+        arms = rng.choice([3, 4, 5, 6])
+        w = rng.choice([-1, 1]) * rng.uniform(0.9, 1.5)
+        feed = cx + rng.choice([-1, 1]) * arm * 0.5
+        c.seg((WALL_L, y), (feed - 2.3 * R, y + 220), st)
+        c.seg((WALL_R, y), (feed + 2.3 * R, y + 220), st)
+        cy = y + 220 + 70 + arm
+        c.spinners.append(dict(c=[round(cx, 1), round(cy, 1)], arm=round(arm, 1), arms=arms, w=round(w, 3),
+                               phase=round(rng.uniform(0, math.pi), 3), stage=st))
+        for px in ((WALL_L + cx - arm) / 2, (WALL_R + cx + arm) / 2):
+            c.pegs.append(dict(c=[round(px, 1), round(cy, 1)], r=12, mat="post", e=0.7, stage=st))
+        specs.append((round(cx), round(arm), arms, round(w, 1)))
+        y = cy + arm + 90
+    y, out = _exit_funnel(c, rng, st, y)
+    return y, out, dict(n=n, wheels=specs, out=round(out))
+
+
 BUILDERS = {
     "switchback": m_switchback, "banked_spiral": m_banked_spiral, "peg_storm": m_peg_storm,
     "spinner_gauntlet": m_spinner_gauntlet, "funnel_cascade": m_funnel_cascade, "shutter_gates": m_shutter_gates,
     "split_merge": m_split_merge, "wave_run": m_wave_run, "bumper_field": m_bumper_field,
+    "chevron_field": m_chevron_field, "windmill_row": m_windmill_row, "staircase": m_staircase,
+    "ring_maze": m_ring_maze, "lane_race": m_lane_race, "giant_wheel": m_giant_wheel,
 }
 
 
@@ -328,16 +507,40 @@ def build(design_seed: int, stage_types: list[str], theme: str, scale: float = 1
     # before the first stage, so start slots carry no systematic advantage
     y = 820.0
     mix_rng = random.Random(design_seed ^ 0xD20F)
-    for r_ in range(6):
-        off = 60 if r_ % 2 else 0
-        x = WALL_L + 70 + off
-        while x < WALL_R - 50:
-            c.pegs.append(dict(c=[round(x, 1), round(y, 1)], r=11, mat="peg", e=0.62, stage=0))
-            x += 120
-        y += 95
-    for sx_ in (WALL_L + 250, WALL_R - 250):
-        c.spinners.append(dict(c=[sx_, y + 110], arm=105, arms=3, w=round(mix_rng.choice([-1, 1]) * mix_rng.uniform(2.2, 3.0), 3),
+    c.mixer = mix_rng.choice(["pegs", "chevrons", "bumpers", "posts"])
+    if c.mixer == "pegs":
+        for r_ in range(6):
+            off = 60 if r_ % 2 else 0
+            x = WALL_L + 70 + off
+            while x < WALL_R - 50:
+                c.pegs.append(dict(c=[round(x, 1), round(y, 1)], r=11, mat="peg", e=0.62, stage=0))
+                x += 120
+            y += 95
+    elif c.mixer == "chevrons":
+        y = _chevron_rows(c, 0, y + 20, 5, 58, 34, 240, 118)
+    elif c.mixer == "bumpers":
+        span = WALL_R - WALL_L
+        for r_ in range(4):
+            cols = 3 if r_ % 2 == 0 else 4
+            for j in range(cols):
+                x = WALL_L + span * (j + 0.5) / cols
+                c.pegs.append(dict(c=[round(x, 1), round(y + 20, 1)], r=30, mat="bumper", e=0.85, stage=0))
+            y += 140
+    else:
+        for r_ in range(5):
+            off = 90 if r_ % 2 else 0
+            x = WALL_L + 110 + off
+            while x < WALL_R - 90:
+                c.pegs.append(dict(c=[round(x, 1), round(y, 1)], r=15, mat="post", e=0.7, stage=0))
+                x += 180
+            y += 112
+    if c.mixer == "bumpers":
+        c.spinners.append(dict(c=[540.0, y + 120], arm=120, arms=4, w=round(mix_rng.choice([-1, 1]) * mix_rng.uniform(2.0, 2.8), 3),
                                phase=round(mix_rng.uniform(0, 3.14), 3), stage=0))
+    else:
+        for sx_ in (WALL_L + 250, WALL_R - 250):
+            c.spinners.append(dict(c=[sx_, y + 110], arm=105, arms=mix_rng.choice([2, 3, 4]), w=round(mix_rng.choice([-1, 1]) * mix_rng.uniform(2.2, 3.0), 3),
+                                   phase=round(mix_rng.uniform(0, 3.14), 3), stage=0))
     y += 230
     mx = mix_rng.uniform(380, 700)
     c.seg((WALL_L, y), (mx - 2.3 * R, y + 230), 0)

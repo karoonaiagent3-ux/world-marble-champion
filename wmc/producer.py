@@ -16,13 +16,31 @@ def slate(day: str, reg, rng_seed=None, n=3):
     """Pick n concepts: unique stage sequences, distinct openers/finales/themes within the day."""
     rng = random.Random(rng_seed if rng_seed is not None else secrets.randbits(64))
     chosen, openers, finales, themes = [], set(), set(), set()
+    recent = {}
+    for r in reg.rows[-9:]:                      # the last three days of episodes
+        for t in r["stage_types"]:
+            recent[t] = recent.get(t, 0) + 1
+    today = {}
+
+    def pick(k):
+        pool, seq = list(C.MODULES), []
+        while len(seq) < k:
+            w = [1.0 / (1 + 1.5 * recent.get(t, 0) + 4 * today.get(t, 0)) for t in pool]
+            t = rng.choices(pool, weights=w)[0]
+            pool.remove(t)
+            seq.append(t)
+        return seq
+
     tries = 0
     while len(chosen) < n:
         tries += 1
         if tries > 5000:
             raise RuntimeError("slate: could not find original concepts")
         k = rng.choice([4, 5])
-        seq = rng.sample(C.MODULES, k)
+        seq = pick(k)
+        ramps = [t in C.RAMP_FAMILY for t in seq]
+        if sum(ramps) > 2 or any(a and b for a, b in zip(ramps, ramps[1:])):
+            continue                             # at most two ramp-style stages, never back to back
         if seq[0] in openers or seq[-1] in finales:
             continue
         if reg.sequence_used(seq) or any(seq == c["stage_types"] for c in chosen):
@@ -30,6 +48,8 @@ def slate(day: str, reg, rng_seed=None, n=3):
         theme = rng.choice([t for t in C.THEMES if t not in themes])
         chosen.append(dict(stage_types=seq, theme=theme, design_seed=rng.getrandbits(48)))
         openers.add(seq[0]); finales.add(seq[-1]); themes.add(theme)
+        for t in seq:
+            today[t] = today.get(t, 0) + 1
     return chosen
 
 

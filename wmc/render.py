@@ -106,6 +106,10 @@ def render_course(course):
                 col = mix(rail, accent, 0.45)
             if s["mat"] == "wave":
                 col = mix(rail, accent, 0.25)
+            if s["mat"] == "deflector":
+                col = mix(rail, accent, 0.7)
+            if s["mat"] == "step":
+                col = mix(rail, accent, 0.35)
             dep = 7 * k
             d.line([(a[0], a[1] + dep), (b[0], b[1] + dep)], fill=mix(col, (0, 0, 0), 0.62), width=w)
             d.line([a, b], fill=mix(col, (0, 0, 0), 0.35), width=w + int(2 * k))
@@ -125,6 +129,9 @@ def render_course(course):
                 d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=mix(accent, (0, 0, 0), 0.35))
                 d.ellipse([c[0] - r * 0.82, c[1] - r * 0.82, c[0] + r * 0.82, c[1] + r * 0.82], fill=accent)
                 d.ellipse([c[0] - r * 0.45, c[1] - r * 0.45, c[0] + r * 0.45, c[1] + r * 0.45], fill=mix(accent, (255, 255, 255), 0.55))
+            elif p["mat"] == "post":
+                d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=mix(accent, (0, 0, 0), 0.25))
+                d.ellipse([c[0] - r * 0.62, c[1] - r * 0.62, c[0] + r * 0.62, c[1] + r * 0.62], fill=peg)
             else:
                 d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=mix(peg, (0, 0, 0), 0.45))
                 d.ellipse([c[0] - r * 0.8, c[1] - r * 0.85, c[0] + r * 0.7, c[1] + r * 0.65], fill=peg)
