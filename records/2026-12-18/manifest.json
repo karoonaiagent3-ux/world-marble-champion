@@ -1,0 +1,205 @@
+{
+  "batch_id": "B20261218",
+  "date": "2026-12-18",
+  "created_at": "2026-12-18T06:07:39.968291Z",
+  "episodes": [
+    {
+      "episode_id": "WMC-20261218-E1",
+      "revision": 1,
+      "slot_bkk": "2026-12-18T18:44:00+07:00",
+      "slot_utc": "2026-12-18T11:44:00Z",
+      "concept": {
+        "stage_types": [
+          "ring_maze",
+          "giant_wheel",
+          "spinner_gauntlet",
+          "windmill_row"
+        ],
+        "theme": "midnight_steel",
+        "design_seed": 154591352201577
+      },
+      "dir": "E1",
+      "experiment": null,
+      "status": "READY",
+      "error": "preflight technical failures; course rejected before draw",
+      "fingerprint": "87a24adc17fbe98e2084de16",
+      "race_tag": "WMC-R009",
+      "duration_s": 53.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 33.1,
+        "preflight_s": 47.3,
+        "official_s": 3.5,
+        "render": {
+          "course_art": 23.1,
+          "audio": 4.1,
+          "video": 123.2,
+          "mux": 4.9,
+          "total": 155.5
+        },
+        "total_s": 240.3,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 26.59602,
+            "max_stall": 0.0,
+            "failures": 0,
+            "dnf_runs": 0
+          },
+          {
+            "scale": 1.5,
+            "t3_median": 30.741719,
+            "max_stall": 0.0,
+            "failures": 0,
+            "dnf_runs": 0
+          },
+          {
+            "scale": 2.202,
+            "t3_median": 46.265578000000005,
+            "max_stall": 0.0,
+            "failures": 3,
+            "dnf_runs": 0
+          },
+          {
+            "scale": 2.202,
+            "t3_median": 46.572685,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20261218-E2",
+      "revision": 1,
+      "slot_bkk": "2026-12-18T19:33:00+07:00",
+      "slot_utc": "2026-12-18T12:33:00Z",
+      "concept": {
+        "stage_types": [
+          "chevron_field",
+          "staircase",
+          "lane_race",
+          "bumper_field",
+          "shutter_gates"
+        ],
+        "theme": "neon_circuit",
+        "design_seed": 33302063881448
+      },
+      "dir": "E2",
+      "experiment": null,
+      "fingerprint": "918da86cf6e72a354231e952",
+      "race_tag": "WMC-R010",
+      "status": "READY",
+      "duration_s": 53.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 25.8,
+        "preflight_s": 53.6,
+        "official_s": 4.0,
+        "render": {
+          "course_art": 19.3,
+          "audio": 4.0,
+          "video": 125.8,
+          "mux": 4.8,
+          "total": 154.0
+        },
+        "total_s": 237.4,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 33.063169,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 1.351,
+            "t3_median": 43.688948,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20261218-E3",
+      "revision": 1,
+      "slot_bkk": "2026-12-18T20:11:00+07:00",
+      "slot_utc": "2026-12-18T13:11:00Z",
+      "concept": {
+        "stage_types": [
+          "giant_wheel",
+          "staircase",
+          "chevron_field",
+          "spinner_gauntlet",
+          "funnel_cascade"
+        ],
+        "theme": "copper_canyon",
+        "design_seed": 154904299587079
+      },
+      "dir": "E3",
+      "experiment": null,
+      "fingerprint": "a22ca00f8d0df6eda22cdffb",
+      "race_tag": "WMC-R011",
+      "status": "READY",
+      "duration_s": 52.367,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 37.4,
+        "preflight_s": 37.1,
+        "official_s": 2.2,
+        "render": {
+          "course_art": 20.7,
+          "audio": 4.1,
+          "video": 125.8,
+          "mux": 4.6,
+          "total": 155.4
+        },
+        "total_s": 232.1,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 34.4388875,
+            "max_stall": 2.5,
+            "failures": 1,
+            "dnf_runs": 4
+          },
+          {
+            "scale": 1.0,
+            "t3_median": 33.277444,
+            "max_stall": 0.0,
+            "failures": 1,
+            "dnf_runs": 0
+          },
+          {
+            "scale": 1.0,
+            "t3_median": 29.557171,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 0
+          },
+          {
+            "scale": 1.5,
+            "t3_median": 43.243783,
+            "max_stall": 2.5,
+            "failures": 4,
+            "dnf_runs": 0
+          },
+          {
+            "scale": 1.5,
+            "t3_median": 40.570073,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 0
+          }
+        ]
+      }
+    }
+  ],
+  "produce_seconds": 844.6
+}
