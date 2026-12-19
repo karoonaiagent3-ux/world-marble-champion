@@ -612,6 +612,29 @@ function goLiveToday() {
   ledger_([st.batchId, 'GO_LIVE', 'slots ' + times.join(' / ') + ' Bangkok', 'DRY_RUN=false']);
   Logger.log(JSON.stringify(Object.keys(st.episodes).map(function (k) { return [k, st.episodes[k].status, st.episodes[k].slotBkk]; })));
 }
+/** Owner asked in chat to post today's episodes now: every episode not yet uploaded is approved and slotted
+ *  15 minutes apart starting 15 minutes from now. Run once, then run tick. */
+function postNowToday() {
+  var date = todayBkk_(), props = PropertiesService.getScriptProperties();
+  var key = Object.keys(props.getProperties()).filter(function (k) { return k.indexOf('STATE_B' + date.replace(/-/g, '')) === 0; })[0];
+  var st = JSON.parse(props.getProperty(key)), now = Date.now(), base = Math.ceil(now / 60000) * 60000, i = 0, moved = [];
+  Object.keys(st.episodes).sort().forEach(function (k) {
+    var e = st.episodes[k];
+    if (e.youtube.mediaId || e.facebook.mediaId) return;               // already out (or on its way): leave it alone
+    e.slotMs = base + (15 + 15 * i++) * 60000; e.slotBkk = Utilities.formatDate(new Date(e.slotMs), TZ, 'HH:mm'); e.cutoffMs = now;
+    if (e.status !== 'APPROVED') {
+      e.status = 'APPROVED'; e.skipReason = null;
+      e.decision = {cmd: 'OWNER_CHAT', msgId: null, at: now, notes: 'owner asked in chat to post now', approvedFingerprint: e.fingerprint};
+    }
+    moved.push(k.slice(-2) + ' ' + e.slotBkk);
+  });
+  st.summarySent = false;
+  st.log.push(new Date().toISOString() + ' post-now by owner request: ' + moved.join(', '));
+  props.setProperty(key, JSON.stringify(st));
+  props.setProperty('DRY_RUN', 'false');
+  ledger_([st.batchId, 'POST_NOW', moved.join(' / ') + ' Bangkok', 'owner request in chat']);
+  Logger.log(JSON.stringify(Object.keys(st.episodes).map(function (k) { return [k, st.episodes[k].status, st.episodes[k].slotBkk]; })));
+}
 /** Run ONCE after pasting the code: fills safe defaults, creates the ledger sheet, installs triggers. */
 function setup() {
   var props = PropertiesService.getScriptProperties(), p = props.getProperties();
