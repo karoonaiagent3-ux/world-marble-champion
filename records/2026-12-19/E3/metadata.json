@@ -1,0 +1,36 @@
+{
+  "episode_id": "WMC-20261219-E3",
+  "race_no": 14,
+  "race_tag": "WMC-R014",
+  "course_version": "d064882a977b6871",
+  "seed": "2669799423777036785",
+  "duration_s": 52.5,
+  "podium": [
+    "SWE",
+    "IDN",
+    "SLE"
+  ],
+  "podium_names": [
+    "Sweden",
+    "Indonesia",
+    "Sierra Leone"
+  ],
+  "youtube": {
+    "title": "30 Nations, 5 Stages, One Marble Champion | World Marble Champion #Shorts",
+    "description": "World Marble Champion \u2014 Race #014\n30 national marbles race through 5 stages: Staircase \u2192 Funnel Cascade \u2192 Bumper Field \u2192 Ring Maze \u2192 Giant Wheel.\n\nThis is a computer simulation. Every marble has the same size, mass, friction and bounce; start positions and the race seed are drawn at random after the course is locked, and the race is run once.\n\nWhich nation are you backing next time? Tell us in the comments.\n\n#marblerace #marblerun #simulation #worldmarblechampion",
+    "tags": [
+      "marble race",
+      "simulation",
+      "world marble champion",
+      "marble run"
+    ],
+    "categoryId": "20",
+    "madeForKids": false,
+    "containsSyntheticMedia": false
+  },
+  "facebook": {
+    "title": "World Marble Champion \u2014 Race #014",
+    "description": "30 nations. 5 stages. One champion. \ud83c\udfc1\nStaircase \u2192 Funnel Cascade \u2192 Bumper Field \u2192 Ring Maze \u2192 Giant Wheel\n\nSimulated race: identical marbles, random start positions, one official run.\n#marblerace #simulation #worldmarblechampion"
+  },
+  "experiment": null
+}
