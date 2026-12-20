@@ -1,0 +1,21 @@
+# Read-only public check from the cloud: lists the newest public videos on the YouTube channel
+# (public RSS feed shows only public videos). No secrets.
+name: wmc-check
+on:
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          CID=$(curl -sL "https://www.youtube.com/@WorldMarbleChampion" | grep -o '"externalId":"UC[^"]*"' | head -1 | cut -d'"' -f4)
+          echo "channel=$CID"
+          curl -sL "https://www.youtube.com/feeds/videos.xml?channel_id=$CID" | python3 -c "
+          import sys,re
+          x=sys.stdin.read()
+          for e in re.findall(r'<entry>(.*?)</entry>',x,re.S)[:12]:
+              vid=re.search(r'<yt:videoId>(.*?)<',e).group(1); t=re.search(r'<title>(.*?)<',e).group(1); p=re.search(r'<published>(.*?)<',e).group(1)
+              print('PUBLIC', p, vid, t)
+          "
