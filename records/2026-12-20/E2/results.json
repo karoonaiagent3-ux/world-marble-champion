@@ -1,0 +1,333 @@
+{
+  "seed": "2147609200774794679",
+  "course_version": "663f613bc09f4b5e",
+  "slot_assignment": [
+    "GHA",
+    "DNK",
+    "SLE",
+    "CHE",
+    "JPN",
+    "ARM",
+    "IND",
+    "GBR",
+    "MLI",
+    "THA",
+    "LUX",
+    "GAB",
+    "ROU",
+    "DEU",
+    "HUN",
+    "NGA",
+    "ISL",
+    "TUR",
+    "USA",
+    "IRL",
+    "FIN",
+    "BGR",
+    "ZAF",
+    "CZE",
+    "CHN",
+    "BEL",
+    "ARG",
+    "BGD",
+    "SWE",
+    "NOR"
+  ],
+  "standings": [
+    "IRL",
+    "DEU",
+    "USA",
+    "CHN",
+    "ISL",
+    "NGA",
+    "GHA",
+    "CZE",
+    "GBR",
+    "ROU",
+    "LUX",
+    "DNK",
+    "IND",
+    "BGR",
+    "ARG",
+    "ZAF",
+    "FIN",
+    "JPN",
+    "CHE",
+    "THA",
+    "HUN",
+    "ARM",
+    "GAB",
+    "BGD",
+    "SWE",
+    "NOR",
+    "BEL",
+    "TUR",
+    "SLE",
+    "MLI"
+  ],
+  "times": {
+    "GHA": 91.499,
+    "DNK": 101.375,
+    "SLE": null,
+    "CHE": null,
+    "JPN": null,
+    "ARM": null,
+    "IND": 109.709,
+    "GBR": 93.428,
+    "MLI": null,
+    "THA": null,
+    "LUX": 97.242,
+    "GAB": null,
+    "ROU": 97.035,
+    "DEU": 62.415,
+    "HUN": null,
+    "NGA": 75.314,
+    "ISL": 69.744,
+    "TUR": null,
+    "USA": 62.633,
+    "IRL": 62.238,
+    "FIN": null,
+    "BGR": 109.911,
+    "ZAF": null,
+    "CZE": 91.737,
+    "CHN": 67.435,
+    "BEL": null,
+    "ARG": 112.598,
+    "BGD": null,
+    "SWE": null,
+    "NOR": null
+  },
+  "crossing_times_raw": {
+    "GHA": 94.998583,
+    "DNK": 104.87548,
+    "SLE": null,
+    "CHE": null,
+    "JPN": null,
+    "ARM": null,
+    "IND": 113.209066,
+    "GBR": 96.928456,
+    "MLI": null,
+    "THA": null,
+    "LUX": 100.742004,
+    "GAB": null,
+    "ROU": 100.53535,
+    "DEU": 65.914636,
+    "HUN": null,
+    "NGA": 78.813587,
+    "ISL": 73.24445,
+    "TUR": null,
+    "USA": 66.133275,
+    "IRL": 65.73797,
+    "FIN": null,
+    "BGR": 113.411275,
+    "ZAF": null,
+    "CZE": 95.237276,
+    "CHN": 70.93467,
+    "BEL": null,
+    "ARG": 116.097853,
+    "BGD": null,
+    "SWE": null,
+    "NOR": null
+  },
+  "dnf": [
+    "SLE",
+    "CHE",
+    "JPN",
+    "ARM",
+    "MLI",
+    "THA",
+    "GAB",
+    "HUN",
+    "TUR",
+    "FIN",
+    "ZAF",
+    "BEL",
+    "BGD",
+    "SWE",
+    "NOR"
+  ],
+  "vibrations": 278,
+  "max_stall": 2.5,
+  "stage_entry": {
+    "GHA": [
+      6.0292,
+      81.0,
+      84.2083,
+      92.05
+    ],
+    "DNK": [
+      6.5375,
+      86.7333,
+      91.3333,
+      100.7958
+    ],
+    "SLE": [
+      7.7292,
+      null,
+      null,
+      null
+    ],
+    "CHE": [
+      5.6,
+      36.5792,
+      null,
+      null
+    ],
+    "JPN": [
+      6.5917,
+      107.0,
+      111.0375,
+      null
+    ],
+    "ARM": [
+      7.5417,
+      null,
+      null,
+      null
+    ],
+    "IND": [
+      4.9708,
+      96.4792,
+      100.8333,
+      110.3583
+    ],
+    "GBR": [
+      5.625,
+      79.2333,
+      83.8333,
+      93.4667
+    ],
+    "MLI": [
+      7.4917,
+      null,
+      null,
+      null
+    ],
+    "THA": [
+      6.6833,
+      null,
+      null,
+      null
+    ],
+    "LUX": [
+      5.9708,
+      81.7875,
+      86.65,
+      96.325
+    ],
+    "GAB": [
+      6.9917,
+      null,
+      null,
+      null
+    ],
+    "ROU": [
+      6.5125,
+      87.625,
+      90.2833,
+      97.8167
+    ],
+    "DEU": [
+      5.8333,
+      49.3833,
+      52.3833,
+      61.9
+    ],
+    "HUN": [
+      6.1083,
+      null,
+      null,
+      null
+    ],
+    "NGA": [
+      5.4042,
+      62.8208,
+      65.725,
+      74.8625
+    ],
+    "ISL": [
+      5.75,
+      54.3708,
+      59.5375,
+      69.1458
+    ],
+    "TUR": [
+      8.1708,
+      null,
+      null,
+      null
+    ],
+    "USA": [
+      5.3417,
+      50.0667,
+      52.7083,
+      61.5958
+    ],
+    "IRL": [
+      4.8542,
+      48.8917,
+      53.175,
+      62.875
+    ],
+    "FIN": [
+      6.3542,
+      106.35,
+      109.5833,
+      119.6167
+    ],
+    "BGR": [
+      6.25,
+      95.3042,
+      99.6667,
+      108.9208
+    ],
+    "ZAF": [
+      5.1625,
+      105.8958,
+      108.7292,
+      116.5208
+    ],
+    "CZE": [
+      6.6333,
+      79.8542,
+      82.8125,
+      90.7333
+    ],
+    "CHN": [
+      5.0875,
+      53.3292,
+      58.0167,
+      66.875
+    ],
+    "BEL": [
+      8.8083,
+      null,
+      null,
+      null
+    ],
+    "ARG": [
+      5.5,
+      95.8042,
+      103.5417,
+      112.15
+    ],
+    "BGD": [
+      7.2417,
+      null,
+      null,
+      null
+    ],
+    "SWE": [
+      7.9417,
+      null,
+      null,
+      null
+    ],
+    "NOR": [
+      7.8083,
+      null,
+      null,
+      null
+    ]
+  }
+}
