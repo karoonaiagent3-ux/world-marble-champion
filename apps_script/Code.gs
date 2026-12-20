@@ -74,7 +74,8 @@ function parseCommands_(text) {
   for (var i = 0; i < lines.length; i++) {
     var l = lines[i].trim().replace(/[.!。]+$/, '').trim();
     var m;
-    if ((m = new RegExp('^(?:APPROVE\\s+ALL|อนุมัติทั้งหมด)(?:\\s+(B\\d{8}))?$', 'i').exec(l))) cmds.push({cmd: 'APPROVE_ALL', batch: m[1] ? m[1].toUpperCase() : null});
+    if (/^(?:POST\s+NOW|(?:โพสต์|โพส)\s*(?:เลย|ตอนนี้|เดี๋ยวนี้)(?:\s*ตอนนี้)?)$/i.test(l)) cmds.push({cmd: 'POST_NOW'});
+    else if ((m = new RegExp('^(?:APPROVE\\s+ALL|อนุมัติทั้งหมด)(?:\\s+(B\\d{8}))?$', 'i').exec(l))) cmds.push({cmd: 'APPROVE_ALL', batch: m[1] ? m[1].toUpperCase() : null});
     else if ((m = new RegExp('^(?:REJECT|ไม่อนุมัติ|ปฏิเสธ)\\s*' + EP + REV + '$', 'i').exec(l))) cmds.push({cmd: 'REJECT', episode: m[1].toUpperCase(), revision: m[2] ? +m[2] : null});
     else if ((m = new RegExp('^(?:APPROVE|อนุมัติ)\\s*' + EP + REV + '$', 'i').exec(l))) cmds.push({cmd: 'APPROVE', episode: m[1].toUpperCase(), revision: m[2] ? +m[2] : null});
     else if ((m = new RegExp('^(?:REVISE|แก้ไข|แก้)\\s*' + EP + REV + '\\s+(.+)$', 'i').exec(l))) cmds.push({cmd: 'REVISE', episode: m[1].toUpperCase(), revision: m[2] ? +m[2] : null, notes: m[3].trim()});
@@ -100,6 +101,12 @@ function applyReply_(state, msg, approver, nowMs) {
   if (!cmds.length) { log.push('no valid command in fresh text'); return {state: state, log: log}; }
   cmds.forEach(function (c) {
     var targets = [];
+    if (c.cmd === 'POST_NOW') {
+      var mv = postNow_(state, nowMs, 'owner replied POST NOW (' + msg.id + ')');
+      state.postNowRequested = true;
+      log.push(mv.length ? 'POST NOW: ' + mv.join(', ') + ' Bangkok' : 'POST NOW: nothing left to post');
+      return;
+    }
     if (c.cmd === 'APPROVE_ALL') {
       if (c.batch && c.batch !== state.batchId) { log.push('invalid: APPROVE ALL for other batch ' + c.batch); return; }
       targets = Object.keys(state.episodes).filter(function (k) { return state.episodes[k].status === 'PENDING'; });
@@ -124,6 +131,26 @@ function applyReply_(state, msg, approver, nowMs) {
     });
   });
   return {state: state, log: log};
+}
+
+/** Owner override: approve every episode that has not been uploaded and slot it now, gap minutes apart,
+ *  starting `lead` minutes from nowMs. Ignores cutoffs. Returns the moved episodes. Pure. */
+function postNow_(state, nowMs, why, lead, gap) {
+  lead = lead == null ? 15 : lead; gap = gap == null ? 15 : gap;
+  var base = Math.ceil(nowMs / 60000) * 60000, i = 0, moved = [];
+  Object.keys(state.episodes).sort().forEach(function (k) {
+    var e = state.episodes[k];
+    if (e.status === 'REJECTED' || e.youtube.mediaId || e.facebook.mediaId) return;   // rejected or already out: leave alone
+    e.slotMs = base + (lead + gap * i++) * 60000; e.cutoffMs = nowMs;
+    var b = new Date(e.slotMs + 7 * 3600000);                                           // Bangkok wall clock
+    e.slotBkk = ('0' + b.getUTCHours()).slice(-2) + ':' + ('0' + b.getUTCMinutes()).slice(-2);
+    e.status = 'APPROVED'; e.skipReason = null;
+    ['youtube', 'facebook'].forEach(function (p) { e[p].attempts = 0; e[p].error = null; e[p].verifyTries = 0; });
+    e.decision = {cmd: 'POST_NOW', msgId: null, at: nowMs, notes: why, approvedFingerprint: e.fingerprint};
+    moved.push(k.slice(-2) + ' ' + e.slotBkk);
+  });
+  if (moved.length) { state.summarySent = false; state.mediaPurged = false; }
+  return moved;
 }
 
 /** What the tick should do for each episode right now. Pure. */
@@ -266,9 +293,55 @@ function tick() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;                                   // never run two ticks at once
   try {
-    var c = cfg_(), date = todayBkk_();
-    var st = loadState_('B' + date.replace(/-/g, ''));
-    if (!st) return;
+    var c = cfg_();
+    try { runRepoCommands_(c); } catch (err) { ledger_(['-', 'ERROR', 'repo commands', String(err)]); }
+    activeBatchIds_().forEach(function (id) {
+      var st = loadState_(id);
+      if (st) tickBatch_(st, cfg_());
+    });
+  } finally { lock.releaseLock(); }
+}
+
+/** Today's and yesterday's batches (a late POST NOW reply may come on yesterday's mail), plus any batch an owner
+ *  command re-opened (ACTIVE_BATCHES), until its media is purged. */
+function activeBatchIds_() {
+  var ids = [0, 1].map(function (d) { return 'B' + Utilities.formatDate(new Date(Date.now() - d * 86400000), TZ, 'yyyyMMdd'); });
+  String(PropertiesService.getScriptProperties().getProperty('ACTIVE_BATCHES') || '').split(',').forEach(function (b) {
+    if (b && ids.indexOf(b) < 0) ids.push(b);
+  });
+  return ids;
+}
+function setActive_(batchId, on) {
+  var props = PropertiesService.getScriptProperties();
+  var list = String(props.getProperty('ACTIVE_BATCHES') || '').split(',').filter(function (b) { return b && b !== batchId; });
+  if (on) list.push(batchId);
+  props.setProperty('ACTIVE_BATCHES', list.join(','));
+}
+
+/** Cloud command channel: the owner (or Claude, on the owner's word in chat) commits a JSON file to the private
+ *  repo under commands/, e.g. commands/2026-12-20-post-now.json = {"action":"post_now","batch":"B20261219"}.
+ *  Each file runs once; the ledger records it. No computer needed. */
+function runRepoCommands_(c) {
+  var r = gh_('/contents/commands');
+  if (r.getResponseCode() !== 200) return;
+  var props = PropertiesService.getScriptProperties(), done = JSON.parse(props.getProperty('CMD_DONE') || '[]');
+  JSON.parse(r.getContentText()).filter(function (f) { return /\.json$/.test(f.name) && done.indexOf(f.sha) < 0; }).forEach(function (f) {
+    done.push(f.sha); props.setProperty('CMD_DONE', JSON.stringify(done.slice(-200)));
+    var body = gh_('/contents/commands/' + encodeURIComponent(f.name), {accept: 'application/vnd.github.raw'});
+    var cmd = JSON.parse(body.getContentText());
+    if (cmd.action !== 'post_now') { ledger_(['-', 'COMMAND', f.name, 'unknown action ' + cmd.action]); return; }
+    var st = loadState_(cmd.batch);
+    if (!st) { ledger_([cmd.batch, 'COMMAND', f.name, 'no such batch']); return; }
+    var mv = postNow_(st, Date.now(), 'repo command ' + f.name, cmd.lead, cmd.gap);
+    st.log.push(new Date().toISOString() + ' repo command ' + f.name + ': ' + mv.join(', '));
+    saveState_(st); setActive_(st.batchId, true);
+    props.setProperty('DRY_RUN', 'false');
+    ledger_([st.batchId, 'POST_NOW', mv.join(' / ') + ' Bangkok', 'repo command ' + f.name]);
+  });
+}
+
+function tickBatch_(st, c) {
+  {
     var now = Date.now();
     // 1) parse fresh replies in the approval thread
     var thread = GmailApp.getThreadById(st.threadId);
@@ -290,8 +363,10 @@ function tick() {
     planActions_(st, now).forEach(function (a) {
       try { act_(st, a, c); } catch (err) { st.log.push(new Date().toISOString() + ' ERROR ' + JSON.stringify(a) + ' ' + err); ledger_([st.batchId, 'ERROR', JSON.stringify(a), String(err)]); }
     });
+    if (st.postNowRequested) { st.postNowRequested = false; setActive_(st.batchId, true); PropertiesService.getScriptProperties().setProperty('DRY_RUN', 'false'); }
+    if (st.mediaPurged) setActive_(st.batchId, false);
     saveState_(st);
-  } finally { lock.releaseLock(); }
+  }
 }
 
 function act_(st, a, c) {
@@ -615,25 +690,12 @@ function goLiveToday() {
 /** Owner asked in chat to post today's episodes now: every episode not yet uploaded is approved and slotted
  *  15 minutes apart starting 15 minutes from now. Run once, then run tick. */
 function postNowToday() {
-  var date = todayBkk_(), props = PropertiesService.getScriptProperties();
-  var key = Object.keys(props.getProperties()).filter(function (k) { return k.indexOf('STATE_B' + date.replace(/-/g, '')) === 0; })[0];
-  var st = JSON.parse(props.getProperty(key)), now = Date.now(), base = Math.ceil(now / 60000) * 60000, i = 0, moved = [];
-  Object.keys(st.episodes).sort().forEach(function (k) {
-    var e = st.episodes[k];
-    if (e.youtube.mediaId || e.facebook.mediaId) return;               // already out (or on its way): leave it alone
-    e.slotMs = base + (15 + 15 * i++) * 60000; e.slotBkk = Utilities.formatDate(new Date(e.slotMs), TZ, 'HH:mm'); e.cutoffMs = now;
-    if (e.status !== 'APPROVED') {
-      e.status = 'APPROVED'; e.skipReason = null;
-      e.decision = {cmd: 'OWNER_CHAT', msgId: null, at: now, notes: 'owner asked in chat to post now', approvedFingerprint: e.fingerprint};
-    }
-    moved.push(k.slice(-2) + ' ' + e.slotBkk);
-  });
-  st.summarySent = false;
-  st.log.push(new Date().toISOString() + ' post-now by owner request: ' + moved.join(', '));
-  props.setProperty(key, JSON.stringify(st));
-  props.setProperty('DRY_RUN', 'false');
-  ledger_([st.batchId, 'POST_NOW', moved.join(' / ') + ' Bangkok', 'owner request in chat']);
-  Logger.log(JSON.stringify(Object.keys(st.episodes).map(function (k) { return [k, st.episodes[k].status, st.episodes[k].slotBkk]; })));
+  var date = todayBkk_(), st = loadState_('B' + date.replace(/-/g, ''));
+  var mv = postNow_(st, Date.now(), 'owner request in chat');
+  saveState_(st); setActive_(st.batchId, true);
+  PropertiesService.getScriptProperties().setProperty('DRY_RUN', 'false');
+  ledger_([st.batchId, 'POST_NOW', mv.join(' / ') + ' Bangkok', 'owner request in chat']);
+  Logger.log(JSON.stringify(mv));
 }
 /** Run ONCE after pasting the code: fills safe defaults, creates the ledger sheet, installs triggers. */
 function setup() {
@@ -660,6 +722,6 @@ function installTriggers() {
 function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function htmlToText_(h) { return h.replace(/<br>|<\/tr>|<\/p>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
 
-if (typeof module !== 'undefined') module.exports = {senderAddress_: senderAddress_, freshText_: freshText_, isAutoOrForward_: isAutoOrForward_,
+if (typeof module !== 'undefined') module.exports = {postNow_: postNow_, senderAddress_: senderAddress_, freshText_: freshText_, isAutoOrForward_: isAutoOrForward_,
   authPassed_: authPassed_, parseCommands_: parseCommands_, applyReply_: applyReply_, planActions_: planActions_, newBatchState_: newBatchState_,
   act_: act_, SLOTS: SLOTS};

@@ -147,6 +147,26 @@ t('material change after approval blocks publication', () => {
 });
 
 const fails = results.filter(r => r[0] === 'FAIL');
+
+t('POST NOW (Thai or English) after every cutoff approves and re-slots unposted episodes', () => {
+  for (const word of ['โพสเลย', 'โพสต์เลย', 'โพสเลยตอนนี้', 'POST NOW']) {
+    const st = fresh(); const late = at('2026-12-16T12:40:00Z');           // 19:40 BKK, all cutoffs passed
+    Object.values(st.episodes).forEach(e => { e.status = 'SKIPPED'; });
+    st.episodes['WMC-20261216-E3'].status = 'REJECTED';
+    st.episodes['WMC-20261216-E2'].youtube.mediaId = 'yt2';                  // already out
+    const r = ctx.applyReply_(st, msg(word), APPROVER, late);
+    assert.strictEqual(st.episodes['WMC-20261216-E1'].status, 'APPROVED', word);
+    assert.strictEqual(st.episodes['WMC-20261216-E1'].slotBkk, '19:55', word + ' ' + r.log);
+    assert.strictEqual(st.episodes['WMC-20261216-E2'].status, 'SKIPPED');
+    assert.strictEqual(st.episodes['WMC-20261216-E3'].status, 'REJECTED');
+    const acts = ctx.planActions_(st, late).filter(a => a.type === 'UPLOAD').map(a => a.ep + ':' + a.platform);
+    assert.deepStrictEqual(acts, ['WMC-20261216-E1:youtube', 'WMC-20261216-E1:facebook']);
+  }
+});
+t('postNow_ slots episodes 15 minutes apart', () => {
+  const st = fresh(); const mv = ctx.postNow_(st, at('2026-12-20T02:00:30Z'), 'test');
+  assert.deepStrictEqual(mv, ['E1 09:16', 'E2 09:31', 'E3 09:46']);
+});
 results.forEach(r => console.log(r[0], r[1]));
 console.log(`\n${results.length - fails.length}/${results.length} passed`);
 process.exit(fails.length ? 1 : 0);
