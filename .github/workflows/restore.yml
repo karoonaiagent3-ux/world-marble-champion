@@ -1,0 +1,23 @@
+# Re-publish a day's private video release from a restore/<date> branch (used when a purged batch must be posted
+# after all, on the owner's request). The branch is deleted afterwards. Cloud only.
+name: wmc-restore
+on:
+  workflow_dispatch:
+    inputs:
+      date: {description: "Batch date YYYY-MM-DD", required: true}
+permissions: {contents: write}
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "restore/${{ github.event.inputs.date }}"}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          D="${{ github.event.inputs.date }}"
+          ls -la restore/$D
+          gh release delete "batch-$D" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "batch-$D" $(ls restore/$D/* | grep -v manifest.json) --title "Batch $D (restored, private)" --notes "Restored for owner-requested posting. Not public." --prerelease
+          gh release upload "batch-$D" restore/$D/manifest.json
+          git push origin --delete "restore/$D"
