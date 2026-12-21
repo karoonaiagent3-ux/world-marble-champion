@@ -123,41 +123,121 @@ def _cymbal_swell(dur, nprng, peak_at):
     return np.stack([_bp(nprng.standard_normal(n), 6000, 12000, order=4) * env for _ in range(2)]) * 0.5
 
 
+def _supersaw(f, dur, voices=5, spread=0.012, top=7000, attack=0.005, rel=0.08):
+    """Band-limited detuned saw stack (big EDM-style lead/chord), stereo."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    env = np.minimum(1, t / attack) * np.minimum(1, np.maximum(0, dur - t) / rel)
+    out = np.zeros((2, n))
+    for v in range(voices):
+        det = 1 + spread * (v - (voices - 1) / 2) / ((voices - 1) / 2)
+        ph0 = 0.37 * v
+        sig = np.zeros(n); k = 1
+        while k * f * det < top and k <= 40:
+            sig += np.sin(2 * np.pi * f * det * k * t + ph0 * k) / k
+            k += 1
+        pan = v / (voices - 1)
+        out[0] += sig * math.cos(pan * math.pi / 2); out[1] += sig * math.sin(pan * math.pi / 2)
+    return out * env / voices
+
+
+def _kick(nprng, dur=0.45):
+    n = int(dur * SR); t = np.arange(n) / SR
+    f = 50 + 130 * np.exp(-t / 0.035)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.22)
+    click = nprng.standard_normal(n) * np.exp(-t / 0.003) * 0.4
+    return np.tanh((body + click) * 1.8)
+
+
+def _snare(nprng, dur=0.25):
+    n = int(dur * SR); t = np.arange(n) / SR
+    tone = np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.06)
+    noise = _bp(nprng.standard_normal(n), 1500, 9000) * np.exp(-t / 0.09)
+    return tone * 0.6 + noise * 1.1
+
+
+def _crash(nprng, dur=2.2):
+    n = int(dur * SR); t = np.arange(n) / SR
+    return np.stack([_bp(nprng.standard_normal(n), 3500, 15000, order=4) * np.exp(-t / 0.7) for _ in range(2)])
+
+
+def _riser(nprng, dur):
+    """Rising noise sweep + rising pitch that builds into the winner's moment."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    env = (t / dur) ** 2
+    out = np.zeros((2, n))
+    for c in range(2):
+        nz = nprng.standard_normal(n)
+        lo = _bp(nz, 400, 2000); hi = _bp(nz, 2500, 9000)
+        w = t / dur
+        out[c] = (lo * (1 - w) + hi * w) * env
+    f = 220 * 2 ** (2 * t / dur)                           # two octaves up
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * env * 0.5
+    return out * 0.8 + tone
+
+
 def victory_fanfare(kind, nprng, rng):
-    """Original synthesized victory music (no applause). kind='sting' (winner crosses, ~2.6 s) or
-    'fanfare' (podium, ~6 s): brass figure, timpani, bell sparkle and a cymbal swell. Returns stereo (2, n)."""
+    """Original synthesized victory music (no applause). 'sting': punchy hit + fast rising stabs when the
+    winner crosses (~3 s). 'fanfare': driving 140 BPM drums, big supersaw chords and a lead hook with a final
+    hit for the podium (~7 s). Returns stereo (2, n)."""
+    beat = 60.0 / 140
     if kind == "sting":
-        notes = [(0.00, 392.00, 0.16), (0.18, 523.25, 0.16), (0.36, 659.25, 0.16), (0.54, 783.99, 1.6)]
-        total = 2.6
-        chord_at, chord = 0.54, (523.25, 659.25, 783.99)
+        total = 3.2
     else:
-        notes = [(0.00, 523.25, 0.22), (0.26, 523.25, 0.12), (0.40, 587.33, 0.12), (0.54, 659.25, 0.40),
-                 (1.00, 587.33, 0.20), (1.24, 659.25, 0.20), (1.48, 783.99, 0.30), (1.86, 1046.5, 2.6)]
-        total = 6.0
-        chord_at, chord = 1.86, (523.25, 659.25, 783.99, 392.0)
+        total = 7.4
     n = int(total * SR)
     out = np.zeros((2, n))
 
     def put(x, at, g=1.0):
-        s_ = int(at * SR); e_ = min(n, s_ + x.shape[-1])
-        if x.ndim == 1:
-            out[:, s_:e_] += x[: e_ - s_] * g
-        else:
-            out[:, s_:e_] += x[:, : e_ - s_] * g
+        s_ = int(at * SR)
+        if s_ >= n:
+            return
+        e_ = min(n, s_ + x.shape[-1])
+        out[:, s_:e_] += (x[: e_ - s_] if x.ndim == 1 else x[:, : e_ - s_]) * g
 
-    for at, f, d in notes:                                    # lead line, an octave doubling underneath
-        put(_brass(f, d), at, 1.0)
-        put(_brass(f / 2, d), at, 0.45)
-    hold = total - chord_at - 0.2
-    for f in chord:                                           # sustained brass chord under the last note
-        put(_brass(f, hold, attack=0.08, rel=hold * 0.7, bright=0.6), chord_at, 0.35)
-    for at in ([0.0, chord_at] if kind == "sting" else [0.0, 0.54, 1.48, chord_at]):   # timpani
-        put(_modal([98, 147, 196], [0.6, 0.35, 0.2], [1, 0.45, 0.25], 1.2, rng, 0.0), at, 0.9)
-    for i, f in enumerate((1046.5, 1318.5, 1568.0, 2093.0, 2637.0)):                    # bell sparkle
-        b = _modal([f, f * 2.76, f * 5.4], [0.9, 0.4, 0.2], [1, 0.3, 0.12], 1.5, rng, 0.001)
-        put(np.stack([b * (0.9 if i % 2 else 0.5), b * (0.5 if i % 2 else 0.9)]), chord_at + 0.07 * i, 0.22)
-    put(_cymbal_swell(min(3.5, total - chord_at + 0.6), nprng, peak_at=0.6), max(0.0, chord_at - 0.6), 0.07)
-    return out / (np.abs(out).max() or 1) * 0.7
+    C, E, G, A_, F, B_ = 261.63, 329.63, 392.0, 440.0, 349.23, 493.88
+    if kind == "sting":
+        put(_kick(nprng, 0.8), 0.0, 1.0)
+        put(_modal([41, 55], [0.9, 0.6], [1, 0.5], 1.2, rng, 0.0), 0.0, 0.9)     # sub boom
+        put(_crash(nprng), 0.0, 0.5)
+        stabs = [(0.00, (C, E, G)), (beat / 2, (C, E, G)), (beat, (F, A_, C * 2)), (beat * 1.5, (G, B_, 587.33)),
+                 (beat * 2, (C * 2, E * 2, G * 2))]
+        for k, (at, ch) in enumerate(stabs):
+            d = 0.16 if k < len(stabs) - 1 else 1.9
+            for f in ch:
+                put(_supersaw(f, d, rel=0.05 if d < 1 else 0.9), at, 0.55)
+            put(_snare(nprng), at, 0.5 if k < len(stabs) - 1 else 0.9)
+        put(_crash(nprng), beat * 2, 0.45)
+    else:
+        bars = [(C, E, G), (G, B_, 587.33), (A_, C * 2, E * 2), (F, A_, C * 2)]     # I-V-vi-IV, half a bar each
+        for step in range(12):                                                    # 3 bars of driving drums
+            at = step * beat
+            put(_kick(nprng), at, 0.95)
+            if step % 2 == 1:
+                put(_snare(nprng), at, 0.75)
+            hat = _bp(nprng.standard_normal(int(0.05 * SR)), 7000, 14000) * np.exp(-np.arange(int(0.05 * SR)) / (0.01 * SR))
+            put(hat, at + beat / 2, 0.25)
+        for b, ch in enumerate(bars):                                             # pumping supersaw chords
+            for q in range(4):
+                at = (b * 2 + q * 0.5) * beat
+                for f in ch:
+                    put(_supersaw(f, beat * 0.45, rel=0.06), at, 0.33)
+                    put(_supersaw(f / 2, beat * 0.45, rel=0.06), at, 0.18)
+        hook = [(0, 783.99, 1), (1, 783.99, 0.5), (1.5, 880.0, 0.5), (2, 1046.5, 1.5), (4, 987.77, 0.5),
+                (4.5, 1046.5, 0.5), (5, 1174.66, 1), (6, 1318.5, 2)]
+        for at, f, d in hook:                                                     # lead hook on top
+            put(_supersaw(f, d * beat * 0.95, voices=3, spread=0.006, rel=0.08), at * beat, 0.42)
+        for k in range(8):                                                        # snare roll into the final hit
+            put(_snare(nprng), 6 * beat + k * beat / 4, 0.35 + 0.08 * k)
+        end = 8 * beat
+        put(_kick(nprng, 0.9), end, 1.0)
+        put(_modal([41, 55], [1.2, 0.8], [1, 0.5], 1.6, rng, 0.0), end, 0.9)
+        put(_crash(nprng, 2.6), end, 0.6)
+        for f in (C * 2, E * 2, G * 2, C):
+            put(_supersaw(f, total - end - 0.05, rel=1.4), end, 0.35)
+        for i2, f in enumerate((1046.5, 1318.5, 1568.0, 2093.0)):
+            put(np.stack([_modal([f, f * 2.76], [0.8, 0.3], [1, 0.25], 1.2, rng, 0.001)] * 2), end + 0.06 * i2, 0.18)
+    out = np.tanh(out * 1.4)
+    return out / (np.abs(out).max() or 1) * 0.9
 
 
 def synthesize(log, timeline, cams, screen_fn, total_frames, fps, seed, cues):
@@ -267,25 +347,21 @@ def synthesize(log, timeline, cams, screen_fn, total_frames, fps, seed, cues):
             chord = sum(_modal([f, f * 2.01, f * 3.0], [1.6, 0.9, 0.5], [1, 0.35, 0.15], 2.5, rng, 0.002)
                         for f in (523.25, 659.25, 783.99, 1046.5))
             place(mix, chord * 0.11, s0, 0.72, 0.72)
+            rz = _riser(nprng, 1.2)
+            rs = max(0, int(s0 - 1.2 * SR))
+            mix[:, rs:rs + rz.shape[1]] += rz[:, : mix.shape[1] - rs] * 0.12
             vf = victory_fanfare("sting", nprng, rng)
             s_ = int(s0)
             e_ = min(mix.shape[1], s_ + vf.shape[1])
-            mix[:, s_:e_] += np.tanh(vf[:, : e_ - s_] * 1.6) * 0.40
+            mix[:, s_:e_] += vf[:, : e_ - s_] * 0.62
         elif kind in ("finish2", "finish3"):
             f = 783.99 if kind == "finish2" else 659.25
             place(mix, _modal([f, f * 2], [0.6, 0.3], [1, 0.3], 1.0, rng, 0.002) * 0.08, s0, 0.7, 0.7)
         elif kind == "podium":
-            n = int(6 * SR)
-            t = np.arange(n) / SR
-            pad = sum(np.sin(2 * np.pi * f * t) * (0.6 if k == 0 else 0.35) for k, f in enumerate((261.63, 329.63, 392.0, 523.25)))
-            pad *= np.minimum(1, t / 0.6) * np.exp(-t / 3.5)
-            place(mix, _lp(pad, 2500) * 0.14, s0, 0.7, 0.7)
             vf = victory_fanfare("fanfare", nprng, rng)
             s_ = int(s0)
             e_ = min(mix.shape[1], s_ + vf.shape[1])
-            mix[:, s_:e_] += np.tanh(vf[:, : e_ - s_] * 1.6) * 0.46
-            hit = _modal([65, 130, 196], [0.5, 0.3, 0.2], [1, 0.5, 0.3], 1.2, rng, 0.0)
-            place(mix, hit * 0.35, s0, 0.7, 0.7)
+            mix[:, s_:e_] += vf[:, : e_ - s_] * 0.72
     # ---------------- room tone + short synthetic room reverb
     mix += _lp(nprng.standard_normal((2, N)), 900) * 0.004
     ir_n = int(0.45 * SR)
