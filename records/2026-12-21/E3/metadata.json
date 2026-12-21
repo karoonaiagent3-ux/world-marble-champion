@@ -1,0 +1,36 @@
+{
+  "episode_id": "WMC-20261221-E3",
+  "race_no": 19,
+  "race_tag": "WMC-R019",
+  "course_version": "07f114f1bc7ee9df",
+  "seed": "1027070937866938772",
+  "duration_s": 53.0,
+  "podium": [
+    "TUR",
+    "NLD",
+    "LVA"
+  ],
+  "podium_names": [
+    "Turkiye",
+    "Netherlands",
+    "Latvia"
+  ],
+  "youtube": {
+    "title": "30 Nations, 5 Stages, One Marble Champion | World Marble Champion #Shorts",
+    "description": "World Marble Champion \u2014 Race #019\n30 national marbles race through 5 stages: Spinner Gauntlet \u2192 Peg Storm \u2192 Giant Wheel \u2192 Split & Merge \u2192 Switchback Drop.\n\nThis is a computer simulation. Every marble has the same size, mass, friction and bounce; start positions and the race seed are drawn at random after the course is locked, and the race is run once.\n\nWhich nation are you backing next time? Tell us in the comments.\n\n#marblerace #marblerun #simulation #worldmarblechampion",
+    "tags": [
+      "marble race",
+      "simulation",
+      "world marble champion",
+      "marble run"
+    ],
+    "categoryId": "20",
+    "madeForKids": false,
+    "containsSyntheticMedia": false
+  },
+  "facebook": {
+    "title": "World Marble Champion \u2014 Race #019",
+    "description": "30 nations. 5 stages. One champion. \ud83c\udfc1\nSpinner Gauntlet \u2192 Peg Storm \u2192 Giant Wheel \u2192 Split & Merge \u2192 Switchback Drop\n\nSimulated race: identical marbles, random start positions, one official run.\n#marblerace #simulation #worldmarblechampion"
+  },
+  "experiment": null
+}
