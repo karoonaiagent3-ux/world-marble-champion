@@ -24,13 +24,13 @@ def build_timeline(log):
     podium = min(PODIUM_MAX, max(PODIUM_MIN, TARGET - base))
     if base + PODIUM_MIN > MAX_LEN - 0.3:
         excess = base + 5.5 - TARGET
-        a = int(6 * FPS)
-        b = int((ct[0] - 6.0) * FPS)
+        a = int(5 * FPS)
+        b = int((ct[0] - 5.0) * FPS)
         span = b - a
         if span <= 0:
             raise ValueError("race too long to edit within 55 s")
         drop_frac = (excess * FPS) / span
-        if drop_frac > 0.34:
+        if drop_frac > 0.5:                     # up to a labelled 2.0x mid-race speed-up
             raise ValueError(f"race too long: would need {1/(1-drop_frac):.2f}x speed-up")
         keep, acc = [], 0.0
         for f in tl:
@@ -152,7 +152,7 @@ def make_episode(course, log, meta, outdir, encode_preset="veryfast"):
     t_video = time.time() - tv
     # ---------------- loudness: two-pass loudnorm to the reference-matched target
     tm = time.time()
-    target = dict(I=-17.0, TP=-1.5, LRA=9.0)
+    target = dict(I=-17.0, TP=-2.0, LRA=9.0)
     p = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af",
                         f"loudnorm=I={target['I']}:TP={target['TP']}:LRA={target['LRA']}:print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True)
@@ -160,7 +160,9 @@ def make_episode(course, log, meta, outdir, encode_preset="veryfast"):
     final = os.path.join(outdir, "final.mp4")
     af = (f"loudnorm=I={target['I']}:TP={target['TP']}:LRA={target['LRA']}:measured_I={js['input_i']}:"
           f"measured_TP={js['input_tp']}:measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:"
-          f"offset={js['target_offset']}:linear=true,aresample=48000")
+          f"offset={js['target_offset']}:linear=true,"
+          # true-peak safety: limit at 4x oversampling so AAC encoding can't push peaks over -1 dBFS
+          f"aresample=192000,alimiter=limit=0.76:attack=1:release=60:level=false,aresample=48000")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                     "-af", af, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest",
                     "-movflags", "+faststart", final], check=True)

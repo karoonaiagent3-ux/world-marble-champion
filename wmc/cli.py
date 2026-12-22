@@ -56,7 +56,9 @@ def produce_day(date, out, reg_path, preflight_runs=20, slate_seed=None):
                     # official race already happened: never redraw; only re-render is allowed
                     rec.update(status="RENDER_FAILED", error=msg)
                     break
-                concept = producer.slate(date, reg, None, n=1)[0] if "originality" in msg else dict(concept, design_seed=concept["design_seed"] + 7919)
+                # first retry keeps the stage line-up with a new layout; after that, try a fresh concept
+                fresh = "originality" in msg or attempt >= 1
+                concept = producer.slate(date, reg, None, n=1)[0] if fresh else dict(concept, design_seed=concept["design_seed"] + 7919)
                 rec["concept"] = concept
                 rec.update(status="FAILED", error=msg)
             except Exception as e:

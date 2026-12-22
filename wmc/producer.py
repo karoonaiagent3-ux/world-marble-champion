@@ -53,11 +53,15 @@ def slate(day: str, reg, rng_seed=None, n=3):
     return chosen
 
 
-def calibrate(concept, log=print, runs=5):
-    """Adjust the module length scale until 3rd place lands in the target window."""
+def calibrate(concept, log=print, runs=5, iters=10):
+    """Adjust the module length scale until 3rd place lands in the target window.
+    Proportional steps until the window is bracketed, then bisection between the
+    closest short and long scales (the response is noisy and not always monotonic)."""
     scale = 1.0
     hist = []
-    for it in range(6):
+    lo = hi = None                      # (scale, t3) with t3 below / above the window
+    target = sum(T3_WINDOW) / 2
+    for it in range(iters):
         c = C.build(concept["design_seed"], concept["stage_types"], concept["theme"], scale).to_json()
         st = sim.preflight(c, runs=runs, base_seed=it + 11)
         hist.append(dict(scale=round(scale, 3), **{k: st.get(k) for k in ("t3_median", "max_stall", "failures", "dnf_runs")}))
@@ -65,11 +69,19 @@ def calibrate(concept, log=print, runs=5):
         t3 = st.get("t3_median")
         if st["failures"] > 0 or t3 is None:
             concept["design_seed"] = (concept["design_seed"] * 6364136223846793005 + 1) % (1 << 48)
+            lo = hi = None              # new layout: old brackets no longer apply
             continue
         if T3_WINDOW[0] <= t3 <= T3_WINDOW[1]:
             return c, hist
-        target = sum(T3_WINDOW) / 2
-        scale *= max(0.6, min(1.5, (target - 4) / max(1.0, t3 - 4)))
+        if t3 < T3_WINDOW[0]:
+            lo = (scale, t3) if lo is None or scale > lo[0] else lo
+        else:
+            hi = (scale, t3) if hi is None or scale < hi[0] else hi
+        if lo and hi and lo[0] < hi[0]:
+            f = (target - lo[1]) / max(1e-6, hi[1] - lo[1])
+            scale = lo[0] + (hi[0] - lo[0]) * min(0.75, max(0.25, f))
+        else:
+            scale *= max(0.6, min(1.5, (target - 4) / max(1.0, t3 - 4)))
     raise RuntimeError(f"calibration failed: {hist}")
 
 

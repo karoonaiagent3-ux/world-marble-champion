@@ -459,12 +459,36 @@ class Renderer:
             d.rectangle([OUT_W / 2 - wb / 2, yb + 52, OUT_W / 2 + wb / 2, yb + 60], fill=self.accent + (a,))
             d.text((OUT_W / 2, yb), title, font=F_XB(72), fill=(255, 255, 255, a), anchor="mm")
 
+    def _confetti(self, d, t):
+        """Continuous falling confetti so the podium is never a frozen frame (and it celebrates)."""
+        if getattr(self, "_conf", None) is None:
+            g = np.random.default_rng(int(self.meta.get("seed", 0)) & 0xFFFFFFFF)
+            n = 140
+            pal = [self.accent, (255, 255, 255), (255, 214, 74), (90, 200, 255), (255, 92, 120), (120, 230, 140)]
+            self._conf = dict(x=g.uniform(0, OUT_W, n), y0=g.uniform(-OUT_H, OUT_H, n), vy=g.uniform(160, 340, n),
+                              sway=g.uniform(20, 60, n), fs=g.uniform(0.6, 1.6, n), ph=g.uniform(0, 6.283, n),
+                              spin=g.uniform(2.0, 7.0, n), w=g.uniform(10, 20, n), h=g.uniform(5, 10, n),
+                              col=[pal[i % len(pal)] for i in g.integers(0, len(pal), n)])
+        c = self._conf
+        a = int(230 * min(1.0, t / 0.4))
+        span = OUT_H + 80
+        for i in range(len(c["x"])):
+            y = (c["y0"][i] + c["vy"][i] * t) % span - 40
+            x = c["x"][i] + c["sway"][i] * np.sin(c["fs"][i] * t * 2 + c["ph"][i])
+            ang = c["spin"][i] * t + c["ph"][i]
+            hw = c["w"][i] / 2 * abs(np.cos(ang)) + 1.5   # tumbling: width flickers as it turns
+            hh = c["h"][i] / 2
+            ca, sa = np.cos(ang * 0.5), np.sin(ang * 0.5)
+            pts = [(x + px * ca - py * sa, y + px * sa + py * ca) for px, py in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))]
+            d.polygon(pts, fill=tuple(c["col"][i][:3]) + (a,))
+
     def podium_card(self, last, t, dur, results):
         """Final podium overlay built only from official results."""
         im = last.filter(ImageFilter.GaussianBlur(14)).convert("RGBA")
         dim = Image.new("RGBA", im.size, (6, 8, 14, 205))
         im.alpha_composite(dim)
         d = ImageDraw.Draw(im, "RGBA")
+        self._confetti(d, t)                       # behind the text, so results stay readable
         e = min(1.0, t / 0.5)
         top = SAFE["top"] + 30
         d.text((OUT_W / 2, top + 40), "WORLD MARBLE CHAMPION", font=F_B(40), fill=(220, 224, 235), anchor="mm")
