@@ -1,0 +1,128 @@
+{
+  "batch_id": "B20261222",
+  "date": "2026-12-22",
+  "created_at": "2026-12-22T06:09:43.588488Z",
+  "episodes": [
+    {
+      "episode_id": "WMC-20261222-E1",
+      "revision": 1,
+      "slot_bkk": "2026-12-22T18:44:00+07:00",
+      "slot_utc": "2026-12-22T11:44:00Z",
+      "concept": {
+        "stage_types": [
+          "shutter_gates",
+          "split_merge",
+          "windmill_row",
+          "ring_maze"
+        ],
+        "theme": "midnight_steel",
+        "design_seed": 208356678459030
+      },
+      "dir": "E1",
+      "experiment": null,
+      "fingerprint": "7f58d0e0f698c7e5a8283313",
+      "race_tag": "WMC-R020",
+      "status": "READY",
+      "duration_s": 53.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 13.7,
+        "preflight_s": 54.7,
+        "official_s": 3.4,
+        "render": {
+          "course_art": 15.3,
+          "audio": 5.5,
+          "video": 114.2,
+          "mux": 3.8,
+          "total": 139.0
+        },
+        "total_s": 211.6,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 40.31926,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20261222-E2",
+      "revision": 1,
+      "slot_bkk": "2026-12-22T19:33:00+07:00",
+      "slot_utc": "2026-12-22T12:33:00Z",
+      "concept": {
+        "stage_types": [
+          "peg_storm",
+          "banked_spiral",
+          "chevron_field",
+          "staircase",
+          "giant_wheel"
+        ],
+        "theme": "glacier_hall",
+        "design_seed": 191991642489813
+      },
+      "dir": "E2",
+      "experiment": null,
+      "status": "QC_FAILED",
+      "duration_s": 53.0,
+      "qc_passed": false,
+      "failed_checks": [
+        "no black or frozen segments"
+      ],
+      "benchmark": {
+        "calibration_s": 24.7,
+        "preflight_s": 47.9,
+        "official_s": 4.2,
+        "render": {
+          "course_art": 18.0,
+          "audio": 5.7,
+          "video": 114.7,
+          "mux": 3.9,
+          "total": 142.4
+        },
+        "total_s": 219.2,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 35.999013,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 1.227,
+            "t3_median": 39.348577,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20261222-E3",
+      "revision": 1,
+      "slot_bkk": "2026-12-22T20:11:00+07:00",
+      "slot_utc": "2026-12-22T13:11:00Z",
+      "concept": {
+        "stage_types": [
+          "funnel_cascade",
+          "split_merge",
+          "spinner_gauntlet",
+          "chevron_field"
+        ],
+        "theme": "copper_canyon",
+        "design_seed": 94065742922042
+      },
+      "dir": "E3",
+      "experiment": null,
+      "status": "FAILED",
+      "error": "calibration failed: [{'scale': 1.0, 't3_median': 33.373745, 'max_stall': 2.5, 'failures': 1, 'dnf_runs': 3}, {'scale': 1.0, 't3_median': 32.557516, 'max_stall': 2.5, 'failures': 0, 'dnf_runs': 3}, {'scale': 1.374, 't3_median': 32.708073, 'max_stall': 2.5, 'failures': 1, 'dnf_runs': 4}, {'scale': 1.374, 't3_median': 35.989553, 'max_stall': 2.5, 'failures': 1, 'dnf_runs': 3}, {'scale': 1.374, 't3_median': None, 'max_stall': None, 'failures': 5, 'dnf_runs': 0}, {'scale': 1.374, 't3_median': 45.297521, 'max_stall': 2.5, 'failures': 2, 'dnf_runs': 2}]"
+    }
+  ],
+  "produce_seconds": 652.7
+}

@@ -1,0 +1,155 @@
+{
+  "episode_id": "WMC-20261222-E1",
+  "passed": true,
+  "checked_at": "2026-12-22T06:02:27.620081Z",
+  "checks": [
+    {
+      "check": "resolution 1080x1920",
+      "ok": true,
+      "detail": "1080x1920"
+    },
+    {
+      "check": "30 fps constant",
+      "ok": true,
+      "detail": "30/1"
+    },
+    {
+      "check": "H.264 yuv420p",
+      "ok": true,
+      "detail": "h264 yuv420p High"
+    },
+    {
+      "check": "AAC 48 kHz stereo >=128 kbps",
+      "ok": true,
+      "detail": "aac 48000 ch=2 211024"
+    },
+    {
+      "check": "duration 50-55 s",
+      "ok": true,
+      "detail": "53.00s"
+    },
+    {
+      "check": "loudness in range (reference-matched)",
+      "ok": true,
+      "detail": "-17.1 LUFS"
+    },
+    {
+      "check": "true peak <= -1 dBFS (no harsh peaks)",
+      "ok": true,
+      "detail": "-2.4 dBFS"
+    },
+    {
+      "check": "no black or frozen segments",
+      "ok": true,
+      "detail": "black=0 freeze=0"
+    },
+    {
+      "check": "file size platform-safe (<1 GB)",
+      "ok": true,
+      "detail": "13.7 MB"
+    },
+    {
+      "check": "course file matches locked version",
+      "ok": true,
+      "detail": "53ada4bd76f56258"
+    },
+    {
+      "check": "exactly one official run",
+      "ok": true,
+      "detail": "1 draw(s), 1 official"
+    },
+    {
+      "check": "void runs carry technical reasons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "course locked before seed draw",
+      "ok": true,
+      "detail": "locked 2026-12-22T05:59:59.250326Z / drawn 2026-12-22T05:59:59.251927Z"
+    },
+    {
+      "check": "seed recorded and matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "30 different countries",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "preflight lane test passed",
+      "ok": true,
+      "detail": {
+        "lane_x_rho": 0.267,
+        "lane_x_p": 0.1439,
+        "lane_y_rho": 0.178,
+        "lane_y_p": 0.3343,
+        "lane_centre_dist_rho": 0.092,
+        "lane_centre_dist_p": 0.6532,
+        "lane_bias_detected": false
+      }
+    },
+    {
+      "check": "standings follow crossing order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "podium graphics/copy use official results",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "4-5 stages",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "check": "course passed originality registry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "marbles visibly larger than reference",
+      "ok": true,
+      "detail": "1.56x reference median on-screen diameter"
+    },
+    {
+      "check": "labels inside platform safe area",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "copy is English (no non-Latin script)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "copy says it is a simulation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "YouTube title <= 100 chars",
+      "ok": true,
+      "detail": "73"
+    },
+    {
+      "check": "no outcome spoiler in titles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "assets are original or OFL-licensed",
+      "ok": true,
+      "detail": "procedural flags/audio/track; Barlow fonts (SIL OFL)"
+    },
+    {
+      "check": "cover frame present",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
