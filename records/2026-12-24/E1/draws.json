@@ -1,0 +1,41 @@
+[
+  {
+    "attempt": 0,
+    "seed": "4050450717110706466",
+    "drawn_at": "2026-12-24T06:00:31.573194Z",
+    "course_version": "1673ebbf0cb0db8d",
+    "slot_assignment": [
+      "JPN",
+      "FIN",
+      "AUT",
+      "PER",
+      "LUX",
+      "JAM",
+      "LTU",
+      "ARM",
+      "USA",
+      "UKR",
+      "SWE",
+      "CHL",
+      "ISL",
+      "LVA",
+      "CHN",
+      "GBR",
+      "CIV",
+      "BGD",
+      "GIN",
+      "BEL",
+      "MLI",
+      "FRA",
+      "POL",
+      "CZE",
+      "COL",
+      "ZAF",
+      "VNM",
+      "NOR",
+      "GHA",
+      "NGA"
+    ],
+    "status": "OFFICIAL"
+  }
+]
