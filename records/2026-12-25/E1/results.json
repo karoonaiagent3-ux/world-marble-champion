@@ -1,0 +1,338 @@
+{
+  "seed": "3298936203139054447",
+  "course_version": "a1e9dcfe5a081799",
+  "slot_assignment": [
+    "IRL",
+    "GAB",
+    "JPN",
+    "SLE",
+    "ISL",
+    "DNK",
+    "NGA",
+    "DEU",
+    "COL",
+    "CHE",
+    "BGD",
+    "BGR",
+    "VNM",
+    "AUT",
+    "JAM",
+    "BRA",
+    "CHN",
+    "NLD",
+    "UKR",
+    "IND",
+    "CHL",
+    "LVA",
+    "POL",
+    "IDN",
+    "GBR",
+    "CIV",
+    "HUN",
+    "ARG",
+    "FIN",
+    "ITA"
+  ],
+  "standings": [
+    "AUT",
+    "DEU",
+    "BGR",
+    "ISL",
+    "UKR",
+    "IDN",
+    "ARG",
+    "IRL",
+    "VNM",
+    "COL",
+    "GAB",
+    "SLE",
+    "JAM",
+    "HUN",
+    "BGD",
+    "CHL",
+    "DNK",
+    "POL",
+    "NLD",
+    "CHN",
+    "IND",
+    "CHE",
+    "JPN",
+    "CIV",
+    "GBR",
+    "NGA",
+    "ITA",
+    "BRA",
+    "LVA",
+    "FIN"
+  ],
+  "times": {
+    "IRL": 79.486,
+    "GAB": null,
+    "JPN": null,
+    "SLE": null,
+    "ISL": 53.406,
+    "DNK": null,
+    "NGA": null,
+    "DEU": 47.156,
+    "COL": 83.056,
+    "CHE": null,
+    "BGD": null,
+    "BGR": 47.496,
+    "VNM": 79.762,
+    "AUT": 39.158,
+    "JAM": null,
+    "BRA": null,
+    "CHN": null,
+    "NLD": null,
+    "UKR": 53.669,
+    "IND": null,
+    "CHL": null,
+    "LVA": null,
+    "POL": null,
+    "IDN": 63.665,
+    "GBR": null,
+    "CIV": null,
+    "HUN": null,
+    "ARG": 63.934,
+    "FIN": null,
+    "ITA": null
+  },
+  "crossing_times_raw": {
+    "IRL": 82.985977,
+    "GAB": null,
+    "JPN": null,
+    "SLE": null,
+    "ISL": 56.905726,
+    "DNK": null,
+    "NGA": null,
+    "DEU": 50.655795,
+    "COL": 86.555736,
+    "CHE": null,
+    "BGD": null,
+    "BGR": 50.995886,
+    "VNM": 83.261643,
+    "AUT": 42.65847,
+    "JAM": null,
+    "BRA": null,
+    "CHN": null,
+    "NLD": null,
+    "UKR": 57.169015,
+    "IND": null,
+    "CHL": null,
+    "LVA": null,
+    "POL": null,
+    "IDN": 67.164934,
+    "GBR": null,
+    "CIV": null,
+    "HUN": null,
+    "ARG": 67.433506,
+    "FIN": null,
+    "ITA": null
+  },
+  "dnf": [
+    "GAB",
+    "JPN",
+    "SLE",
+    "DNK",
+    "NGA",
+    "CHE",
+    "BGD",
+    "JAM",
+    "BRA",
+    "CHN",
+    "NLD",
+    "IND",
+    "CHL",
+    "LVA",
+    "POL",
+    "GBR",
+    "CIV",
+    "HUN",
+    "FIN",
+    "ITA"
+  ],
+  "vibrations": 284,
+  "max_stall": 2.5,
+  "stage_entry": {
+    "IRL": [
+      6.5625,
+      65.7167,
+      67.3208,
+      72.9083
+    ],
+    "GAB": [
+      7.4375,
+      null,
+      null,
+      null
+    ],
+    "JPN": [
+      6.2042,
+      null,
+      null,
+      null
+    ],
+    "SLE": [
+      7.7375,
+      null,
+      null,
+      null
+    ],
+    "ISL": [
+      5.0917,
+      39.4833,
+      40.8458,
+      46.5417
+    ],
+    "DNK": [
+      7.5458,
+      null,
+      null,
+      null
+    ],
+    "NGA": [
+      5.5667,
+      null,
+      null,
+      null
+    ],
+    "DEU": [
+      5.775,
+      31.8333,
+      33.3958,
+      38.8708
+    ],
+    "COL": [
+      6.8958,
+      67.9208,
+      69.5375,
+      75.0875
+    ],
+    "CHE": [
+      8.4083,
+      null,
+      null,
+      null
+    ],
+    "BGD": [
+      7.125,
+      null,
+      null,
+      null
+    ],
+    "BGR": [
+      6.5542,
+      30.7875,
+      32.3833,
+      38.0042
+    ],
+    "VNM": [
+      6.4375,
+      63.6833,
+      65.3417,
+      70.9708
+    ],
+    "AUT": [
+      5.0042,
+      24.1542,
+      25.6375,
+      31.375
+    ],
+    "JAM": [
+      8.075,
+      null,
+      null,
+      null
+    ],
+    "BRA": [
+      7.0375,
+      null,
+      null,
+      null
+    ],
+    "CHN": [
+      7.9583,
+      null,
+      null,
+      null
+    ],
+    "NLD": [
+      8.5583,
+      null,
+      null,
+      null
+    ],
+    "UKR": [
+      5.0458,
+      37.6958,
+      39.3833,
+      45.075
+    ],
+    "IND": [
+      7.7375,
+      null,
+      null,
+      null
+    ],
+    "CHL": [
+      7.2875,
+      null,
+      null,
+      null
+    ],
+    "LVA": [
+      6.1458,
+      null,
+      null,
+      null
+    ],
+    "POL": [
+      8.1458,
+      null,
+      null,
+      null
+    ],
+    "IDN": [
+      5.6667,
+      48.2083,
+      49.5708,
+      56.0458
+    ],
+    "GBR": [
+      5.9875,
+      null,
+      null,
+      null
+    ],
+    "CIV": [
+      5.9833,
+      null,
+      null,
+      null
+    ],
+    "HUN": [
+      6.9458,
+      null,
+      null,
+      null
+    ],
+    "ARG": [
+      6.7333,
+      48.8417,
+      50.4667,
+      55.2208
+    ],
+    "FIN": [
+      5.3833,
+      null,
+      null,
+      null
+    ],
+    "ITA": [
+      6.2917,
+      null,
+      null,
+      null
+    ]
+  }
+}
