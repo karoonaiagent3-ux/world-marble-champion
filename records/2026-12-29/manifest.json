@@ -1,0 +1,167 @@
+{
+  "batch_id": "B20261229",
+  "date": "2026-12-29",
+  "created_at": "2026-12-29T06:45:03.300335Z",
+  "episodes": [
+    {
+      "episode_id": "WMC-20261229-E1",
+      "revision": 1,
+      "slot_bkk": "2026-12-29T18:44:00+07:00",
+      "slot_utc": "2026-12-29T11:44:00Z",
+      "concept": {
+        "stage_types": [
+          "spinner_gauntlet",
+          "split_merge",
+          "giant_wheel",
+          "shutter_gates"
+        ],
+        "theme": "copper_canyon",
+        "design_seed": 153748693102474
+      },
+      "dir": "E1",
+      "experiment": null,
+      "fingerprint": "2633dd00cc97443629fb2dd8",
+      "race_tag": "WMC-R040",
+      "status": "READY",
+      "duration_s": 51.667,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 7.6,
+        "preflight_s": 31.5,
+        "official_s": 2.1,
+        "render": {
+          "course_art": 9.4,
+          "audio": 3.8,
+          "video": 70.4,
+          "mux": 2.3,
+          "total": 86.0
+        },
+        "total_s": 128.7,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 44.036732,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20261229-E2",
+      "revision": 1,
+      "slot_bkk": "2026-12-29T19:33:00+07:00",
+      "slot_utc": "2026-12-29T12:33:00Z",
+      "concept": {
+        "stage_types": [
+          "ring_maze",
+          "switchback",
+          "windmill_row",
+          "split_merge"
+        ],
+        "theme": "midnight_steel",
+        "design_seed": 168092102778929
+      },
+      "dir": "E2",
+      "experiment": null,
+      "fingerprint": "1916814d572b40ee1e5a98f8",
+      "race_tag": "WMC-R041",
+      "status": "READY",
+      "duration_s": 53.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 14.9,
+        "preflight_s": 30.8,
+        "official_s": 2.5,
+        "render": {
+          "course_art": 9.8,
+          "audio": 3.5,
+          "video": 67.1,
+          "mux": 2.3,
+          "total": 82.8
+        },
+        "total_s": 131.0,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 38.141929,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 1.15,
+            "t3_median": 45.737585,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20261229-E3",
+      "revision": 1,
+      "slot_bkk": "2026-12-29T20:11:00+07:00",
+      "slot_utc": "2026-12-29T13:11:00Z",
+      "concept": {
+        "stage_types": [
+          "chevron_field",
+          "wave_run",
+          "ring_maze",
+          "bumper_field"
+        ],
+        "theme": "neon_circuit",
+        "design_seed": 195123272745310
+      },
+      "dir": "E3",
+      "experiment": null,
+      "fingerprint": "1989e903ee5d7c0fb93f989a",
+      "race_tag": "WMC-R042",
+      "status": "READY",
+      "duration_s": 53.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 21.2,
+        "preflight_s": 28.7,
+        "official_s": 2.5,
+        "render": {
+          "course_art": 11.6,
+          "audio": 5.0,
+          "video": 69.6,
+          "mux": 2.6,
+          "total": 88.9
+        },
+        "total_s": 141.3,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 26.840484,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 1.5,
+            "t3_median": 28.282034,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 2.25,
+            "t3_median": 45.321194,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    }
+  ],
+  "produce_seconds": 436.5
+}
