@@ -1,0 +1,190 @@
+{
+  "batch_id": "B20261230",
+  "date": "2026-12-30",
+  "created_at": "2026-12-30T06:10:52.880167Z",
+  "episodes": [
+    {
+      "episode_id": "WMC-20261230-E1",
+      "revision": 1,
+      "slot_bkk": "2026-12-30T18:44:00+07:00",
+      "slot_utc": "2026-12-30T11:44:00Z",
+      "concept": {
+        "stage_types": [
+          "wave_run",
+          "split_merge",
+          "giant_wheel",
+          "banked_spiral"
+        ],
+        "theme": "jade_court",
+        "design_seed": 127261563657378
+      },
+      "dir": "E1",
+      "experiment": null,
+      "fingerprint": "93f7e2f035b6b535ae895de8",
+      "race_tag": "WMC-R043",
+      "status": "READY",
+      "duration_s": 53.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 16.8,
+        "preflight_s": 33.8,
+        "official_s": 2.9,
+        "render": {
+          "course_art": 8.8,
+          "audio": 4.0,
+          "video": 65.7,
+          "mux": 2.2,
+          "total": 80.8
+        },
+        "total_s": 134.8,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 38.293597,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 1.145,
+            "t3_median": 42.373497,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20261230-E2",
+      "revision": 1,
+      "slot_bkk": "2026-12-30T19:33:00+07:00",
+      "slot_utc": "2026-12-30T12:33:00Z",
+      "concept": {
+        "stage_types": [
+          "spinner_gauntlet",
+          "funnel_cascade",
+          "shutter_gates",
+          "peg_storm"
+        ],
+        "theme": "copper_canyon",
+        "design_seed": 147142897241056
+      },
+      "dir": "E2",
+      "experiment": null,
+      "fingerprint": "401a58d54fd32cfb269de22c",
+      "race_tag": "WMC-R044",
+      "status": "READY",
+      "duration_s": 53.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 7.3,
+        "preflight_s": 29.3,
+        "official_s": 2.3,
+        "render": {
+          "course_art": 8.5,
+          "audio": 3.6,
+          "video": 67.0,
+          "mux": 2.4,
+          "total": 81.5
+        },
+        "total_s": 120.4,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 40.862987,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20261230-E3",
+      "revision": 1,
+      "slot_bkk": "2026-12-30T20:11:00+07:00",
+      "slot_utc": "2026-12-30T13:11:00Z",
+      "concept": {
+        "stage_types": [
+          "lane_race",
+          "funnel_cascade",
+          "giant_wheel",
+          "peg_storm",
+          "chevron_field"
+        ],
+        "theme": "midnight_steel",
+        "design_seed": 88618986747227
+      },
+      "dir": "E3",
+      "experiment": null,
+      "status": "READY",
+      "error": "calibration failed: [{'scale': 1.0, 't3_median': 30.635226, 'max_stall': 2.5, 'failures': 1, 'dnf_runs': 4}, {'scale': 1.0, 't3_median': 29.111927, 'max_stall': 2.5, 'failures': 0, 'dnf_runs': 5}, {'scale': 1.5, 't3_median': 37.223847, 'max_stall': 2.5, 'failures': 2, 'dnf_runs': 3}, {'scale': 1.5, 't3_median': 31.160144, 'max_stall': 2.5, 'failures': 0, 'dnf_runs': 4}, {'scale': 2.168, 't3_median': 50.469436, 'max_stall': 2.5, 'failures': 0, 'dnf_runs': 5}, {'scale': 1.918, 't3_median': 47.892964, 'max_stall': 2.5, 'failures': 3, 'dnf_runs': 2}, {'scale': 1.918, 't3_median': 50.468325, 'max_stall': 2.5, 'failures': 0, 'dnf_runs': 5}, {'scale': 1.62, 't3_median': 31.655829, 'max_stall': 2.5, 'failures': 0, 'dnf_runs': 5}, {'scale': 1.804, 't3_median': 31.681002, 'max_stall': 2.5, 'failures': 0, 'dnf_runs': 5}, {'scale': 1.874, 't3_median': 47.619657, 'max_stall': 2.5, 'failures': 0, 'dnf_runs': 5}]",
+      "fingerprint": "6fbf3e72f10b5310d825baf4",
+      "race_tag": "WMC-R045",
+      "duration_s": 50.5,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 31.5,
+        "preflight_s": 23.4,
+        "official_s": 1.9,
+        "render": {
+          "course_art": 15.9,
+          "audio": 4.0,
+          "video": 66.3,
+          "mux": 2.3,
+          "total": 88.6
+        },
+        "total_s": 145.5,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 24.356036,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 4
+          },
+          {
+            "scale": 1.5,
+            "t3_median": 32.080806,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 2.097,
+            "t3_median": 36.533467,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 2.529,
+            "t3_median": 36.856216,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 3.022,
+            "t3_median": 38.188548,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 3.469,
+            "t3_median": 40.253375,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    }
+  ],
+  "produce_seconds": 543.5
+}
