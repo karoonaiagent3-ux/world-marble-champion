@@ -1,0 +1,41 @@
+[
+  {
+    "attempt": 0,
+    "seed": "4132647162139829928",
+    "drawn_at": "2027-01-01T06:13:13.863621Z",
+    "course_version": "58fed61620dd292f",
+    "slot_assignment": [
+      "NLD",
+      "FIN",
+      "AUT",
+      "EST",
+      "CIV",
+      "ARG",
+      "BGD",
+      "SLE",
+      "GRC",
+      "NOR",
+      "LUX",
+      "BRA",
+      "USA",
+      "GIN",
+      "THA",
+      "DNK",
+      "COL",
+      "CHN",
+      "LTU",
+      "HUN",
+      "PER",
+      "ZAF",
+      "JPN",
+      "DEU",
+      "FRA",
+      "CZE",
+      "IRL",
+      "TUR",
+      "VNM",
+      "ROU"
+    ],
+    "status": "OFFICIAL"
+  }
+]
