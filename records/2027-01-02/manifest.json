@@ -1,0 +1,182 @@
+{
+  "batch_id": "B20270102",
+  "date": "2027-01-02",
+  "created_at": "2027-01-02T06:03:18.313378Z",
+  "episodes": [
+    {
+      "episode_id": "WMC-20270102-E1",
+      "revision": 1,
+      "slot_bkk": "2027-01-02T18:44:00+07:00",
+      "slot_utc": "2027-01-02T11:44:00Z",
+      "concept": {
+        "stage_types": [
+          "windmill_row",
+          "staircase",
+          "funnel_cascade",
+          "bumper_field",
+          "banked_spiral"
+        ],
+        "theme": "jade_court",
+        "design_seed": 77682811891478
+      },
+      "dir": "E1",
+      "experiment": null,
+      "fingerprint": "b679d0840cb8d4283687a18f",
+      "race_tag": "WMC-R052",
+      "status": "READY",
+      "duration_s": 51.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 16.8,
+        "preflight_s": 35.8,
+        "official_s": 3.0,
+        "render": {
+          "course_art": 14.7,
+          "audio": 4.8,
+          "video": 96.8,
+          "mux": 3.5,
+          "total": 119.9
+        },
+        "total_s": 176.1,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 36.397857,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 1.211,
+            "t3_median": 41.266496,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20270102-E2",
+      "revision": 1,
+      "slot_bkk": "2027-01-02T19:33:00+07:00",
+      "slot_utc": "2027-01-02T12:33:00Z",
+      "concept": {
+        "stage_types": [
+          "switchback",
+          "giant_wheel",
+          "bumper_field",
+          "shutter_gates"
+        ],
+        "theme": "neon_circuit",
+        "design_seed": 28237601878686
+      },
+      "dir": "E2",
+      "experiment": null,
+      "fingerprint": "6eb4f93d7fea96705f091755",
+      "race_tag": "WMC-R053",
+      "status": "READY",
+      "duration_s": 53.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 18.9,
+        "preflight_s": 41.4,
+        "official_s": 3.3,
+        "render": {
+          "course_art": 12.7,
+          "audio": 4.7,
+          "video": 94.7,
+          "mux": 3.1,
+          "total": 115.3
+        },
+        "total_s": 178.9,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 36.786441,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 1
+          },
+          {
+            "scale": 1.197,
+            "t3_median": 43.712065,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 4
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "WMC-20270102-E3",
+      "revision": 1,
+      "slot_bkk": "2027-01-02T20:11:00+07:00",
+      "slot_utc": "2027-01-02T13:11:00Z",
+      "concept": {
+        "stage_types": [
+          "wave_run",
+          "funnel_cascade",
+          "peg_storm",
+          "lane_race"
+        ],
+        "theme": "midnight_steel",
+        "design_seed": 95386379383211
+      },
+      "dir": "E3",
+      "experiment": null,
+      "fingerprint": "f3a3ef30c5c61573f072adfe",
+      "race_tag": "WMC-R054",
+      "status": "READY",
+      "duration_s": 53.0,
+      "qc_passed": true,
+      "failed_checks": [],
+      "benchmark": {
+        "calibration_s": 36.2,
+        "preflight_s": 38.5,
+        "official_s": 3.3,
+        "render": {
+          "course_art": 14.4,
+          "audio": 5.4,
+          "video": 99.3,
+          "mux": 3.5,
+          "total": 122.8
+        },
+        "total_s": 200.8,
+        "calibration": [
+          {
+            "scale": 1.0,
+            "t3_median": 25.184541,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 1.5,
+            "t3_median": 33.179506,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 2.018,
+            "t3_median": 49.897504,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          },
+          {
+            "scale": 1.812,
+            "t3_median": 40.429098,
+            "max_stall": 2.5,
+            "failures": 0,
+            "dnf_runs": 5
+          }
+        ]
+      }
+    }
+  ],
+  "produce_seconds": 594.1
+}
